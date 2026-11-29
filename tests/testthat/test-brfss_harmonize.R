@@ -629,3 +629,17 @@ test_that("generations stored as different types are refused", {
     class = "brfssdata_harmonize_error"
   )
 })
+
+test_that("labelled generations are harmonized on their codes", {
+  # read_brfss(labels = "haven") keeps the codes, so unlike factors the
+  # generations can still be coalesced. Each carries its own label set,
+  # which no single column could hold, so the result is plain codes.
+  skip_if_not_installed("haven")
+  local_harmonize_cache()
+  dat <- pool_frame()
+  dat$POOLA <- haven::labelled(dat$POOLA, c(Yes = 1, No = 2))
+  dat$POOLB <- haven::labelled(dat$POOLB, c(Often = 3, Never = 4))
+  out <- brfss_harmonize(dat, "pool", download = FALSE, quiet = TRUE)
+  expect_identical(out$pool, c(1, 2, 3, 4, 5, 6))
+  expect_identical(out$POOLA, dat$POOLA)
+})

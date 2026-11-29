@@ -91,6 +91,19 @@ its codes too, with a \code{brfssdata_label_drift_warning} naming the
 variables; read those years separately if you want each year's own
 wording. Levels come from the newest requested year, so purely
 cosmetic rewording is shown in CDC's most recent phrasing.
+\code{"haven"} returns \code{\link[haven:labelled]{haven::labelled()}} columns in place of factors,
+for handing the data to tools that read labelled data (Stata and
+SPSS files written with haven, the labelled and ipumsr packages):
+the values stay CDC's codes, the value labels ride along, and each
+column the variable catalog describes also carries that description
+as its variable label. Because nothing is recoded, this mode asks
+less of a format. A partial map is labelled (\code{PHYSHLTH} gets names
+for 77, 88, and 99 and keeps its day counts), and so is a format
+that gives several codes the same label. A variable still keeps
+plain codes when one code carries two labels, when its code set
+differs across the requested years, or when its wording changed
+meaning, which raises the same warning. This mode needs the haven
+package.
 Identifier and design columns (\verb{_STATE}, the
 weights, strata, and PSU) always keep numeric codes so filters like
 \verb{_STATE == 6} keep working. See \code{\link[=brfss_labels]{brfss_labels()}} for the catalog.}
