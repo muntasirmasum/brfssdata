@@ -78,6 +78,7 @@ libcurl
 libname
 lifecycle
 lossy
+lwgeom
 matcher
 md
 microdata
@@ -91,7 +92,6 @@ prefetches
 prevalences
 pyarrow
 quasibinomial
-sf
 sha
 srvyr
 srvyr's

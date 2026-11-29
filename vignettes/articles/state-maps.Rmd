@@ -23,7 +23,9 @@ from the Census Bureau through
 [tigris](https://github.com/walkerke/tigris), and
 [sf](https://r-spatial.github.io/sf/) and `ggplot2` draw them. None of
 those three is a dependency of brfssdata, so install them to follow
-along.
+along. Install [lwgeom](https://r-spatial.github.io/lwgeom/) with them,
+because the `shift_geometry()` call below stops without it and
+installing tigris does not bring it in.
 
 ## Estimates for every reporting area
 

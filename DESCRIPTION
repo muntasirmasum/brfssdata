@@ -25,6 +25,7 @@ LazyData: true
 Config/Needs/website:
     ggplot2,
     haven,
+    lwgeom,
     sf,
     tigris
 Imports: 
