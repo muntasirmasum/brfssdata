@@ -15,13 +15,15 @@
 #' variable names.
 #'
 #' @details
-#' The card documents codes and labels only. It carries no units, no
-#' scale factor, and no valid range, so a calculated variable CDC
-#' stores scaled (`_BMI5` and `_DRNKWK2` carry two implied decimals)
-#' looks no different here from an unscaled one, and a range format
-#' lists its special codes without the ordinary values around them.
-#' Read magnitudes against CDC's codebook for the year, whose address
-#' is `brfss_year_info()$codebook_url`.
+#' The card documents codes and labels, and for the calculated
+#' variables CDC stores with implied decimals it says what to divide
+#' by, year by year, from [brfss_scales] (a stored 2704 in `_BMI5` is a
+#' BMI of 27.04, and `_BMI2` was stored at three different scales in
+#' three years). It carries no valid range, so a range format lists its
+#' special codes without the ordinary values around them, and a
+#' variable with no entry in [brfss_scales] is not thereby certified
+#' unscaled. Read magnitudes against CDC's codebook for the year, whose
+#' address is `brfss_year_info()$codebook_url`.
 #'
 #' It documents codes that exist, too. A column also carries blanks,
 #' from skip patterns and partial interviews, which reach R as `NA` with
@@ -39,13 +41,15 @@
 #'   `label` (most recent wording), `years` (compact range string),
 #'   `values` (list-column: `year`, `code`, `label`, `complete`,
 #'   `missing` per row), `missing_codes` (list-column, the `missing`
-#'   subset), `concept`, and `related` (list-column of sibling
-#'   generations from the crosswalk).
+#'   subset), `scale` (list-column: the variable's rows of
+#'   [brfss_scales], empty for a variable with no entry), `concept`,
+#'   and `related` (list-column of sibling generations from the
+#'   crosswalk).
 #'
 #' @examples
 #' brfss_codebook("GENHLTH", years = 2023, download = FALSE)
 #' @seealso [brfss_vars()], [brfss_labels()], [brfss_missing_codes()],
-#'   [brfss_crosswalk()].
+#'   [brfss_crosswalk()], [brfss_scales].
 #' @export
 brfss_codebook <- function(
   vars,
@@ -175,12 +179,24 @@ brfss_codebook <- function(
     # `values = list(values)` the name `values` would already refer to
     # the new list-column.
     missing_rows <- values[values$missing, , drop = FALSE]
+    # Same narrowing as the value labels: with `years` given, the card
+    # describes those years only, which matters for a name whose scale
+    # moved (_BMI2 is stored times 10, 10000, and 100 in three years).
+    scale <- brfss_scales[
+      brfss_scales$variable == v,
+      c("year", "divisor", "decimals", "unit", "evidence"),
+      drop = FALSE
+    ]
+    if (!is.null(years)) {
+      scale <- scale[scale$year %in% years, , drop = FALSE]
+    }
     tibble::tibble(
       variable = v,
       label = if (length(newest) > 0) newest[[1]] else NA_character_,
       years = summarize_years(sort(unique(v_cat$year))),
       values = list(values),
       missing_codes = list(missing_rows),
+      scale = list(scale),
       concept = concept,
       related = list(related)
     )
@@ -219,6 +235,7 @@ print.brfss_codebook <- function(x, ..., n = NULL) {
          comparability)."
       )
     }
+    print_scale(x$scale[[i]])
     values <- x$values[[i]]
     if (nrow(values) == 0) {
       coverage <- attr(values, "coverage")
@@ -233,9 +250,8 @@ print.brfss_codebook <- function(x, ..., n = NULL) {
            cataloged and it has none."
         )
         cli::cli_text(
-          "The valid range and any implied decimals are in CDC's
-           codebook for the year ({.fun brfss_year_info} gives the
-           URL)."
+          "The valid range is in CDC's codebook for the year
+           ({.fun brfss_year_info} gives the URL)."
         )
       } else if (!is.null(coverage) && !is.na(coverage$start)) {
         cli::cli_text(
@@ -269,11 +285,9 @@ print.brfss_codebook <- function(x, ..., n = NULL) {
       if (any(!latest$complete, na.rm = TRUE)) {
         cli::cli_text(
           "Range format: only the special codes above are cataloged.
-           Ordinary in-range values are valid and are not listed, and
-           some calculated variables are stored scaled ({.code _BMI5}
-           and {.code _DRNKWK2} carry two implied decimals). See CDC's
-           codebook for the year ({.fun brfss_year_info} gives the
-           URL)."
+           Ordinary in-range values are valid and are not listed. See
+           CDC's codebook for the year ({.fun brfss_year_info} gives
+           the URL)."
         )
       }
     }
@@ -298,4 +312,60 @@ print.brfss_codebook <- function(x, ..., n = NULL) {
     )
   }
   invisible(x)
+}
+
+# How the variable is stored, from brfss_scales. One line when every
+# year shares a scale, one line per run of years when the name's scale
+# moved, and a caution when CDC's own codebook states a different scale
+# from the one the files were found to hold.
+print_scale <- function(scale) {
+  if (is.null(scale) || nrow(scale) == 0) {
+    return(invisible())
+  }
+  unit <- scale$unit[[1]]
+  how <- function(divisor) {
+    if (divisor == 1) {
+      "stored unscaled"
+    } else {
+      paste("divide by", format(divisor, scientific = FALSE))
+    }
+  }
+  if (length(unique(scale$divisor)) == 1L) {
+    divisor <- scale$divisor[[1]]
+    if (divisor == 1) {
+      cli::cli_text("Stored unscaled, in {unit}.")
+    } else {
+      decimals <- scale$decimals[[1]]
+      cli::cli_text(
+        "Stored with {decimals} implied decimal{?s}: {how(divisor)} for
+         {unit}."
+      )
+    }
+  } else {
+    cli::cli_text("The stored scale changed between years ({unit}):")
+    runs <- vapply(
+      split(scale$year, scale$divisor),
+      summarize_years,
+      character(1)
+    )
+    runs <- runs[order(vapply(
+      split(scale$year, scale$divisor),
+      min,
+      numeric(1)
+    ))]
+    cli::cli_ul(sprintf(
+      "%s: %s",
+      runs,
+      vapply(as.numeric(names(runs)), how, character(1))
+    ))
+  }
+  differs <- scale$evidence == "data; CDC says otherwise"
+  if (any(differs)) {
+    cli::cli_text(
+      "CDC's codebook states a different scale for
+       {summarize_years(scale$year[differs])}; the files were checked
+       and this is what they hold. See {.code brfss_scales}."
+    )
+  }
+  invisible()
 }
