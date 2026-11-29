@@ -405,10 +405,20 @@ note_renames <- function(dat, vars, years) {
     if (length(empty_years) == 0) {
       next
     }
-    sib <- fam[fam$variable != v & fam$year %in% empty_years, , drop = FALSE]
+    # Only a sibling the request left out is a trap. One that was
+    # requested alongside has its years in hand already, which is what
+    # reading a whole family (by name, or through harmonize in
+    # brfss_design()) looks like, and a note there would point the
+    # reader at a column they are holding.
+    sib <- fam[
+      !fam$variable %in% requested & fam$year %in% empty_years,
+      ,
+      drop = FALSE
+    ]
     if (nrow(sib) == 0) {
       next
     }
+    empty_years <- sort(unique(sib$year))
     sib_txt <- vapply(
       split(sib$year, sib$variable),
       summarize_years,

@@ -18,7 +18,8 @@
 #' *never* a promise of comparability (CDC renamed the variable for a
 #' reason), so combining generations is always your decision;
 #' [read_brfss()] points here (a `brfssdata_rename_note` message) when
-#' a requested variable is empty in years a sibling generation covers.
+#' a requested variable is empty in years covered by a sibling
+#' generation the request left out.
 #'
 #' @section Reading the crosswalk:
 #' `generation` is the variable's position in the rename chain, in
@@ -42,11 +43,12 @@
 #'
 #' When every link you span is `TRUE`, the pooling pattern is to
 #' coalesce the generations into one analysis column and keep the
-#' originals:
+#' originals. [brfss_harmonize()] does that, and checks the links for
+#' the years in the data before it does:
 #'
 #' ```r
 #' dat <- read_brfss(2009:2025, vars = c("ACEHURT", "ACEHURT1"))
-#' dat$acehurt <- dplyr::coalesce(dat$ACEHURT, dat$ACEHURT1)
+#' dat <- brfss_harmonize(dat, "acehurt")
 #' ```
 #'
 #' `comparable` describes the *question's definition*, not the survey's
@@ -88,8 +90,9 @@
 #' # the cached copy, or the snapshot bundled with the package, so this
 #' # runs offline.
 #' brfss_crosswalk("_DRNKWK1", download = FALSE)
-#' @seealso [brfss_vars()] to search variables; [brfss_codebook()] for
-#'   a per-variable summary that includes the family.
+#' @seealso [brfss_harmonize()] to coalesce a family into one column;
+#'   [brfss_vars()] to search variables; [brfss_codebook()] for a
+#'   per-variable summary that includes the family.
 #' @export
 brfss_crosswalk <- function(
   vars = NULL,

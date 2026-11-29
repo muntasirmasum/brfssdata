@@ -45,8 +45,8 @@
 #'     its own on one pattern, `brfssdata_bad_<argument>_arg`: `na`
 #'     raises `brfssdata_bad_na_arg`, and likewise for `download`,
 #'     `quiet`, `refresh`, `verify`, `catalogs`, `allow_break`,
-#'     `pool_weights`, and `unsafe_weight`. One handler on the shared
-#'     class catches them all.}
+#'     `pool_weights`, `unsafe_weight`, and `force`. One handler on the
+#'     shared class catches them all.}
 #'   \item{`brfssdata_bad_labels_arg`}{`labels` is something other than
 #'     `TRUE`, `FALSE`, or `"both"`.}
 #'   \item{`brfssdata_bad_n_arg`}{`n` in `print.brfss_codebook()` is not
@@ -66,6 +66,23 @@
 #'     zero-row survey design is not constructible.}
 #'   \item{`brfssdata_break_error`}{The requested years span the 2011
 #'     redesign and `allow_break = TRUE` was not set.}
+#'   \item{`brfssdata_bad_harmonize_arg`}{`concepts` in
+#'     [brfss_harmonize()], or `harmonize` in [brfss_design()], is not
+#'     a character vector of names.}
+#'   \item{`brfssdata_bad_concept`}{A name given to harmonize belongs
+#'     to no rename family, or its family has no variable in the years
+#'     at hand.}
+#'   \item{`brfssdata_comparability_error`}{The years span a rename
+#'     the crosswalk marks not comparable, or has not reviewed, and
+#'     `force = TRUE` was not set; the message names each such link and
+#'     quotes the crosswalk's note. [brfss_design()] raises it before
+#'     anything is downloaded.}
+#'   \item{`brfssdata_harmonize_error`}{The data cannot be harmonized
+#'     as given: not a data frame or design with a `year` column, no
+#'     rows, a generation the years need is not a column, a column
+#'     already carries the concept's name, the generations are factors
+#'     or of mixed type, or a row holds a value in more than one
+#'     generation.}
 #'   \item{`brfssdata_not_cached`}{`download = FALSE` was set and the
 #'     needed file is not in the cache.}
 #'   \item{`brfssdata_download_error`}{A download failed. Also the
@@ -101,6 +118,9 @@
 #' \describe{
 #'   \item{`brfssdata_break_warning`}{Pooling across the 2011 redesign
 #'     with `allow_break = TRUE`.}
+#'   \item{`brfssdata_comparability_warning`}{[brfss_harmonize()]
+#'     coalesced across a rename the crosswalk marks not comparable or
+#'     has not reviewed, because `force = TRUE` was set.}
 #'   \item{`brfssdata_intermediate_weight_warning`}{`weight` in
 #'     [brfss_design()] names an intermediate stage of CDC's weighting
 #'     pipeline (e.g. `_LLCPWT2`, the truncated pre-raking design
@@ -188,8 +208,12 @@
 #'     column because `vars` was not given; [brfss_design()] passes
 #'     `vars` through and inherits it.}
 #'   \item{`brfssdata_rename_note`}{A requested variable is empty in
-#'     years a sibling generation from the rename crosswalk covers;
-#'     see [brfss_crosswalk()].}
+#'     years covered by a sibling generation from the rename crosswalk
+#'     that the request left out; see [brfss_crosswalk()].}
+#'   \item{`brfssdata_harmonize_note`}{What [brfss_harmonize()], or
+#'     `harmonize` in [brfss_design()], coalesced: each generation with
+#'     the years it supplied, and any requested years no generation
+#'     covers. Suppressed by `quiet = TRUE`.}
 #'   \item{`brfssdata_case_match_note`}{`vars` matched columns
 #'     case-insensitively; the note pairs each requested spelling with
 #'     the CDC-canonical column name the returned data actually use.
