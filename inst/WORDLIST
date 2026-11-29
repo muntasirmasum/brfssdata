@@ -58,6 +58,7 @@ cdc
 checkable
 checksummed
 checksums
+choropleth
 codebook
 codebooks
 codec
@@ -90,6 +91,7 @@ prefetches
 prevalences
 pyarrow
 quasibinomial
+sf
 sha
 srvyr
 srvyr's
@@ -98,6 +100,7 @@ syntaxes
 tibble
 tibbles
 tidycensus
+tigris
 typo'd
 unreviewed
 unsplit

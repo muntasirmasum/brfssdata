@@ -40,6 +40,8 @@ navbar:
         href: articles/age-adjustment.html
       - text: Validating against CDC's published estimates
         href: articles/validation.html
+      - text: Mapping state estimates
+        href: articles/state-maps.html
       - text: -------
       - text: Combine and export
       - text: Merging BRFSS with external data

@@ -43,6 +43,14 @@ jobs:
           key: brfss-data-${{ hashFiles('vignettes/**/*.Rmd') }}
           restore-keys: brfss-data-
 
+      # The state-maps article downloads Census boundary files through
+      # tigris; keep them so a Census outage does not fail a later build.
+      - name: Cache Census boundaries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/tigris
+          key: tigris-boundaries
+
       - name: Build site
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
         shell: Rscript {0}

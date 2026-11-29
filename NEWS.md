@@ -1,5 +1,11 @@
 # brfssdata (development version)
 
+* A *Mapping state estimates* article draws 2023 fair-or-poor health by
+  state twice, crude and age-adjusted, on Census boundaries from
+  tigris: estimates for every reporting area from one design, the
+  checks for areas with no data or no polygon, a classed scale with an
+  explicit no-data class, and what a map of estimates hides.
+
 # brfssdata 0.1.1
 
 * BRFSS 2025 is available: 356,158 respondents from 47 states, the
