@@ -2,6 +2,11 @@
 
 ## brfssdata (development version)
 
+- A *Mapping state estimates* article draws 2023 fair-or-poor health by
+  state twice, crude and age-adjusted, on Census boundaries from tigris:
+  estimates for every reporting area from one design, the checks for
+  areas with no data or no polygon, a classed scale with an explicit
+  no-data class, and what a map of estimates hides.
 - [`brfss_harmonize()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_harmonize.md)
   follows one measure across CDC’s renames. It coalesces the generations
   of a rename family into one column named for the concept (`acehurt`
@@ -730,8 +735,8 @@ Initial CRAN release.
   their `_LCPWTV1` to `_LCPWTV3` final weights are unsupported; the
   hosted annual files do not include those weights. The module-weight
   confinement check covers the reachable cases; curated module-to-weight
-  metadata is 0.2.0 work.
+  metadata is 0.3.0 work.
 - Data releases are not immutable snapshots. A corrected year replaces
   the published bytes under the same tag; the manifest checksum and the
   daily cache recheck notice the change, but an analysis cannot yet pin
-  itself to an exact prior snapshot. Versioned snapshots are 0.2.0 work.
+  itself to an exact prior snapshot. Versioned snapshots are 0.3.0 work.

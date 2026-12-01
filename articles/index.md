@@ -14,6 +14,8 @@
   BRFSS](https://muntasirmasum.github.io/brfssdata/articles/logistic-regression.md):
 - [Using the data outside
   R](https://muntasirmasum.github.io/brfssdata/articles/outside-r.md):
+- [Mapping state
+  estimates](https://muntasirmasum.github.io/brfssdata/articles/state-maps.md):
 - [Survey design in
   BRFSS](https://muntasirmasum.github.io/brfssdata/articles/survey-design.md):
 - [Validating against CDC's published

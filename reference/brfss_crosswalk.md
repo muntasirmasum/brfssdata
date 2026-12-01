@@ -121,8 +121,6 @@ for a per-variable summary that includes the family.
 # the cached copy, or the snapshot bundled with the package, so this
 # runs offline.
 brfss_crosswalk("_DRNKWK1", download = FALSE)
-#> ! Using the rename crosswalk snapshot bundled with the package (frozen at
-#>   release); `brfss_download()` caches the current copy.
 #> # A tibble: 7 × 7
 #>   concept variable  year generation status   comparable note                    
 #>   <chr>   <chr>    <int>      <int> <chr>    <lgl>      <chr>                   

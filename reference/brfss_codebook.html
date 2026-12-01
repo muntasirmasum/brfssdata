@@ -48,6 +48,7 @@ variable names."><meta property="og:image" content="https://muntasirmasum.github
     <li><a class="dropdown-item" href="../articles/logistic-regression.html">Survey-weighted logistic regression</a></li>
     <li><a class="dropdown-item" href="../articles/age-adjustment.html">Age-adjusted prevalence</a></li>
     <li><a class="dropdown-item" href="../articles/validation.html">Validating against CDC's published estimates</a></li>
+    <li><a class="dropdown-item" href="../articles/state-maps.html">Mapping state estimates</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Combine and export</h6></li>
     <li><a class="dropdown-item" href="../articles/external-data.html">Merging BRFSS with external data</a></li>
@@ -144,12 +145,6 @@ that is a property of the year's file rather than of the catalogs.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">brfss_codebook</span><span class="op">(</span><span class="st">"GENHLTH"</span>, years <span class="op">=</span> <span class="fl">2023</span>, download <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> Using the variable catalog snapshot bundled with the package (frozen at</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   release); `brfss_download()` caches the current copy.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> Using the label catalog snapshot bundled with the package (frozen at</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   release); `brfss_download()` caches the current copy.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> Using the rename crosswalk snapshot bundled with the package (frozen at</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   release); `brfss_download()` caches the current copy.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">GENHLTH</span> ─────────────────────────────────────────────────────────────────────</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> GENERAL HEALTH</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Years: 2023</span>

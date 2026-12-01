@@ -140,8 +140,6 @@ dat <- data.frame(
   ACEHURT1 = c(NA, 2)
 )
 brfss_harmonize(dat, "acehurt", download = FALSE)
-#> ! Using the rename crosswalk snapshot bundled with the package (frozen at
-#>   release); `brfss_download()` caches the current copy.
 #> ℹ Harmonized "acehurt" from ACEHURT (2012), ACEHURT1 (2019).
 #>   year ACEHURT ACEHURT1 acehurt
 #> 1 2012       1       NA       1

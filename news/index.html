@@ -28,6 +28,7 @@
     <li><a class="dropdown-item" href="../articles/logistic-regression.html">Survey-weighted logistic regression</a></li>
     <li><a class="dropdown-item" href="../articles/age-adjustment.html">Age-adjusted prevalence</a></li>
     <li><a class="dropdown-item" href="../articles/validation.html">Validating against CDC's published estimates</a></li>
+    <li><a class="dropdown-item" href="../articles/state-maps.html">Mapping state estimates</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Combine and export</h6></li>
     <li><a class="dropdown-item" href="../articles/external-data.html">Merging BRFSS with external data</a></li>
@@ -50,7 +51,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="brfssdata-development-version">brfssdata (development version)<a class="anchor" aria-label="anchor" href="#brfssdata-development-version"></a></h2>
-<ul><li>
+<ul><li>A <em>Mapping state estimates</em> article draws 2023 fair-or-poor health by state twice, crude and age-adjusted, on Census boundaries from tigris: estimates for every reporting area from one design, the checks for areas with no data or no polygon, a classed scale with an explicit no-data class, and what a map of estimates hides.</li>
+<li>
 <code><a href="../reference/brfss_harmonize.html">brfss_harmonize()</a></code> follows one measure across CDC’s renames. It coalesces the generations of a rename family into one column named for the concept (<code>acehurt</code> from <code>ACEHURT</code> and <code>ACEHURT1</code>) and keeps the originals. Before it does, it reads the crosswalk’s <code>comparable</code> verdicts for the years in the data, link by link, and refuses a span that crosses a changed or unreviewed definition, naming the link and quoting the crosswalk’s note (<code>brfssdata_comparability_error</code>). A family with a break in its history still pools when the years stay on one side of it. <code>force = TRUE</code> pools anyway and warns. It takes a tibble from <code><a href="../reference/read_brfss.html">read_brfss()</a></code> or a design from <code><a href="../reference/brfss_design.html">brfss_design()</a></code> (<a href="https://github.com/muntasirmasum/brfssdata/issues/6" class="external-link">#6</a>).</li>
 <li>
 <code><a href="../reference/brfss_design.html">brfss_design()</a></code> gains <code>harmonize</code>, which adds a family’s generations to the read without their being listed in <code>vars</code>, refuses a broken span before anything is downloaded, and coalesces after missing-type codes are cleared and before labels are applied. The harmonized column keeps its numeric codes under <code>labels</code>.</li>
@@ -195,8 +197,8 @@
 <li>Calculated variables keep CDC’s stored scaling. <code>_BMI5</code> and <code>_DRNKWK2</code> carry two implied decimals (a stored 2704 in <code>_BMI5</code> is a BMI of 27.04), and neither the files nor the catalogs record scale factors, units, or valid ranges. Codebook cards say so and point to CDC’s per-year codebook (<code>brfss_year_info()$codebook_url</code>). Curated scale metadata is 0.2.0 work.</li>
 <li>No value-label catalog exists before 1998, so <code>na = TRUE</code> has nothing to consult there and warns instead of guessing; special codes in 1985 to 1997 must be recoded by hand from CDC’s codebooks. This is a deliberate policy of signaling over hand-curation.</li>
 <li>Coverage inside 1998 to 2001 is uneven for the same reason. CDC’s 1999 library defines no format for the variables its assignment file points at, <code>PHYSHLTH</code> and <code>MENTHLTH</code> among them, so those columns have no catalog entries that year and <code>na = TRUE</code> cannot clear their 77s. A read that touches them says how many of the loaded variables the catalog covered.</li>
-<li>Module analyses that require CDC’s questionnaire-version datasets and their <code>_LCPWTV1</code> to <code>_LCPWTV3</code> final weights are unsupported; the hosted annual files do not include those weights. The module-weight confinement check covers the reachable cases; curated module-to-weight metadata is 0.2.0 work.</li>
-<li>Data releases are not immutable snapshots. A corrected year replaces the published bytes under the same tag; the manifest checksum and the daily cache recheck notice the change, but an analysis cannot yet pin itself to an exact prior snapshot. Versioned snapshots are 0.2.0 work.</li>
+<li>Module analyses that require CDC’s questionnaire-version datasets and their <code>_LCPWTV1</code> to <code>_LCPWTV3</code> final weights are unsupported; the hosted annual files do not include those weights. The module-weight confinement check covers the reachable cases; curated module-to-weight metadata is 0.3.0 work.</li>
+<li>Data releases are not immutable snapshots. A corrected year replaces the published bytes under the same tag; the manifest checksum and the daily cache recheck notice the change, but an analysis cannot yet pin itself to an exact prior snapshot. Versioned snapshots are 0.3.0 work.</li>
 </ul></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

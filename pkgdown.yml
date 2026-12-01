@@ -8,10 +8,11 @@ articles:
   articles/external-data: external-data.html
   articles/logistic-regression: logistic-regression.html
   articles/outside-r: outside-r.html
+  articles/state-maps: state-maps.html
   articles/survey-design: survey-design.html
   articles/validation: validation.html
   articles/value-labels-missing-codes: value-labels-missing-codes.html
-last_built: 2026-12-01T06:33Z
+last_built: 2026-12-01T15:57Z
 urls:
   reference: https://muntasirmasum.github.io/brfssdata/reference
   article: https://muntasirmasum.github.io/brfssdata/articles

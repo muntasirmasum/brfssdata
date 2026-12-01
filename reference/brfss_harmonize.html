@@ -46,6 +46,7 @@ in hand, or to pool across a break deliberately."><meta property="og:image" cont
     <li><a class="dropdown-item" href="../articles/logistic-regression.html">Survey-weighted logistic regression</a></li>
     <li><a class="dropdown-item" href="../articles/age-adjustment.html">Age-adjusted prevalence</a></li>
     <li><a class="dropdown-item" href="../articles/validation.html">Validating against CDC's published estimates</a></li>
+    <li><a class="dropdown-item" href="../articles/state-maps.html">Mapping state estimates</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Combine and export</h6></li>
     <li><a class="dropdown-item" href="../articles/external-data.html">Merging BRFSS with external data</a></li>
@@ -198,8 +199,6 @@ argument.</p></div>
 <span class="r-in"><span>  ACEHURT1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">brfss_harmonize</span><span class="op">(</span><span class="va">dat</span>, <span class="st">"acehurt"</span>, download <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> Using the rename crosswalk snapshot bundled with the package (frozen at</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   release); `brfss_download()` caches the current copy.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Harmonized "acehurt" from ACEHURT (2012), ACEHURT1 (2019).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   year ACEHURT ACEHURT1 acehurt</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 2012       1       NA       1</span>
