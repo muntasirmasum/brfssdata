@@ -58,6 +58,7 @@ cdc
 checkable
 checksummed
 checksums
+choropleth
 codebook
 codebooks
 codec
@@ -77,6 +78,7 @@ libcurl
 libname
 lifecycle
 lossy
+lwgeom
 matcher
 md
 microdata
@@ -98,6 +100,7 @@ syntaxes
 tibble
 tibbles
 tidycensus
+tigris
 typo'd
 unreviewed
 unsplit
