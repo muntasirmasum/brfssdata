@@ -81,6 +81,17 @@ environment:
     (`brfss_states`, `brfss_std_pop_2000`). Their sources are fixed, so
     this reruns only when the jurisdiction list or the standard
     population table itself changes (effectively never).
+12. `10_scales_evidence.R`: recompute every calculated variable CDC
+    stores with implied decimals from the raw answers in the same
+    year's file, and write `scales_evidence.csv` (the stored-to-natural
+    ratio and how much of the column the recomputation reproduces).
+    Re-run with each new survey year.
+13. `10b_scales.R`: build `data/brfss_scales.rda` from that evidence
+    and `scales_review.csv`, the curated table that quotes CDC's own
+    wording for each variable (`scales_documents.csv` lists the
+    documents and their checksums). It stops if the review claims a
+    scale the recomputation did not find, so a new year whose scale
+    moved cannot slip through.
 
 Era notes encoded in the scripts:
 

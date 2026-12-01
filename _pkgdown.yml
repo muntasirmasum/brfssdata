@@ -72,6 +72,7 @@ reference:
   desc: Lookup tables bundled with the package.
   contents:
   - brfss_states
+  - brfss_scales
 - title: Cite
   desc: Citations for the package and the survey years an analysis used.
   contents:
