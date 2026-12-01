@@ -18,6 +18,18 @@
 * The rename note from `read_brfss()` now names only the sibling
   generations a request left out. Reading a whole family by name, which
   is what harmonizing needs, no longer raises it.
+* `labels = "haven"` in `read_brfss()` and `brfss_design()` returns
+  haven's labelled columns, for handing data to Stata, SPSS, or the
+  labelled and ipumsr packages. The values stay CDC's codes, the value
+  labels ride along, and each column the variable catalog describes
+  carries that description as its variable label. Nothing is recoded,
+  so the mode labels what a factor cannot: partial maps such as
+  `PHYSHLTH`, where 77, 88, and 99 get names and the day counts stay
+  numbers, and formats that give several codes the same label. A code
+  with two labels, a code set that differs across the requested years,
+  and wording that changed meaning still keep plain codes. haven is
+  suggested, not required, and its absence is reported before anything
+  is downloaded (#8).
 
 # brfssdata 0.1.1
 

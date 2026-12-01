@@ -51,7 +51,10 @@ raises \code{brfssdata_bad_na_arg}, and likewise for \code{download},
 \code{pool_weights}, \code{unsafe_weight}, and \code{force}. One handler on the
 shared class catches them all.}
 \item{\code{brfssdata_bad_labels_arg}}{\code{labels} is something other than
-\code{TRUE}, \code{FALSE}, or \code{"both"}.}
+\code{TRUE}, \code{FALSE}, \code{"both"}, or \code{"haven"}.}
+\item{\code{brfssdata_haven_required}}{\code{labels = "haven"} was requested
+and the haven package is not installed; raised before anything
+is downloaded.}
 \item{\code{brfssdata_bad_n_arg}}{\code{n} in \code{print.brfss_codebook()} is not
 a single positive number.}
 \item{\code{brfssdata_bad_option}}{\code{options(brfssdata.lonely_psu)} is
@@ -154,8 +157,8 @@ contributing year.}
 \item{\code{brfssdata_label_drift_warning}}{Label wording for a
 variable changed meaning (not just formatting) across the
 requested years, so it kept CDC's numeric codes instead of
-converting to a factor; read the years separately if each
-year's own wording is wanted.}
+being converted to a factor or a labelled column; read the
+years separately if each year's own wording is wanted.}
 \item{\code{brfssdata_na_coverage_warning}}{\code{na = TRUE} recoded nothing
 in a requested year, either because no value-label catalog
 exists for it (years before 1998) or because the catalog covers

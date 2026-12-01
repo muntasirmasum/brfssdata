@@ -16,7 +16,9 @@
 #' codes, because a factor would merge the codes into one level, and the
 #' read paths say so with a `brfssdata_duplicate_label_note` message. For
 #' variables that are not `complete`, the catalog still documents the
-#' special codes (typically 77/88/99) so you can recode by hand.
+#' special codes (typically 77/88/99) so you can recode by hand, and
+#' `read_brfss(labels = "haven")` attaches them as value labels, which
+#' a labelled column can hold without disturbing the other values.
 #'
 #' @param vars Optional character vector restricting to those variables,
 #'   matched case-insensitively by exact name. (Contrast [brfss_vars()],
@@ -152,9 +154,14 @@ apply_labels <- function(
   how = "label",
   na = FALSE
 ) {
+  haven <- identical(how, "haven")
   catalog <- labels_catalog(download = download, quiet = quiet)
+  # A factor needs every value covered, so only pure code-to-label
+  # formats qualify. A labelled vector carries a partial map without
+  # distortion (PHYSHLTH names 77, 88, and 99 and leaves the day counts
+  # as numbers), so the haven mode reads the incomplete formats too.
   catalog <- catalog[
-    catalog$year %in% years & catalog$complete,
+    catalog$year %in% years & (haven | catalog$complete),
     ,
     drop = FALSE
   ]
@@ -198,9 +205,12 @@ apply_labels <- function(
     # with a blank), which factor() silently merges into one level.
     # Either way the result looks plausible and is wrong, so anything
     # short of a clean bijection keeps its numeric codes.
+    # A labelled vector keeps codes distinct whatever their labels say,
+    # so a reused label is harmless there and only the other three
+    # shapes block the haven mode.
     if (
       anyDuplicated(latest$code) > 0L ||
-        anyDuplicated(latest$label) > 0L ||
+        (!haven && anyDuplicated(latest$label) > 0L) ||
         anyNA(latest$label) ||
         !all(nzchar(trimws(latest$label)))
     ) {
@@ -208,7 +218,7 @@ apply_labels <- function(
       # keeps its codes) and the catalog's `complete` column says the
       # opposite, so the reused-label case, the one a user cannot
       # reconstruct from the card, says so below.
-      if (anyDuplicated(latest$label) > 0L) {
+      if (!haven && anyDuplicated(latest$label) > 0L) {
         duplicated_labels <- c(duplicated_labels, v)
       }
       next
@@ -216,7 +226,7 @@ apply_labels <- function(
 
     vals <- dat[[v]]
     observed <- unique(vals[!is.na(vals)])
-    if (!all(observed %in% latest$code)) {
+    if (!haven && !all(observed %in% latest$code)) {
       next
     }
 
@@ -247,6 +257,20 @@ apply_labels <- function(
       }
     }
 
+    if (haven) {
+      # A labelled vector requires its labels to share the type of its
+      # values. The codes are cast to double, the data's own type; a
+      # column stored as text is left alone.
+      if (!is.numeric(vals)) {
+        next
+      }
+      dat[[v]] <- haven::labelled(
+        vals,
+        labels = rlang::set_names(as.numeric(latest$code), latest$label)
+      )
+      next
+    }
+
     level_labels <- switch(
       how,
       label = latest$label,
@@ -262,6 +286,9 @@ apply_labels <- function(
       levels = as.numeric(latest$code),
       labels = level_labels
     )
+  }
+  if (haven) {
+    dat <- apply_variable_labels(dat, years, exclude, download, quiet)
   }
   if (length(duplicated_labels) > 0) {
     dup_txt <- cli::cli_vec(duplicated_labels, list("vec-trunc" = 5))
@@ -287,10 +314,34 @@ apply_labels <- function(
                {.code brfss_labels(c({paste0('\"', drifted, '\"',
                collapse = ', ')}))}.",
         "i" = "Read the years separately if you want each year's own
-               wording: one factor carries one level set for every row."
+               wording: a labeled column carries one set of labels for
+               every row."
       ),
       class = "brfssdata_label_drift_warning"
     )
+  }
+  dat
+}
+
+# The other half of a labelled data set: what each column is. Tools
+# that read labelled data expect a description on every column, value
+# labels or not, so this covers the continuous variables the label
+# catalog has nothing to say about. CDC rewords descriptions from year
+# to year without changing the variable, so pooled years take the
+# newest. Excluded columns stay bare, like on every other labeling path:
+# an attribute on a weight rides into whatever is computed from it.
+apply_variable_labels <- function(dat, years, exclude, download, quiet) {
+  catalog <- variables_catalog(download = download, quiet = quiet)
+  catalog <- catalog[
+    catalog$year %in% years &
+      !is.na(catalog$label) &
+      nzchar(trimws(catalog$label)),
+    ,
+    drop = FALSE
+  ]
+  catalog <- catalog[order(catalog$year, decreasing = TRUE), , drop = FALSE]
+  for (v in setdiff(intersect(names(dat), catalog$variable), exclude)) {
+    attr(dat[[v]], "label") <- catalog$label[[match(v, catalog$variable)]]
   }
   dat
 }
@@ -321,9 +372,33 @@ labels_how <- function(labels, call = rlang::caller_env()) {
   if (identical(labels, "both")) {
     return("both")
   }
+  if (identical(labels, "haven")) {
+    # haven is optional, wanted by this one mode, so its absence is
+    # reported here, by the same eager check that catches a typo, and
+    # not after the years have been downloaded and read.
+    if (!has_haven()) {
+      cli::cli_abort(
+        c(
+          '{.code labels = "haven"} returns {.pkg haven} labelled
+           columns, and {.pkg haven} is not installed.',
+          "i" = 'Install it with {.code install.packages("haven")}, or
+                 use {.code labels = TRUE} for factors.'
+        ),
+        class = "brfssdata_haven_required",
+        call = call
+      )
+    }
+    return("haven")
+  }
   cli::cli_abort(
-    '{.arg labels} must be `TRUE`, `FALSE`, or `"both"`.',
+    '{.arg labels} must be `TRUE`, `FALSE`, `"both"`, or `"haven"`.',
     class = "brfssdata_bad_labels_arg",
     call = call
   )
+}
+
+# Wrapped so the missing-package path can be exercised on a machine
+# that has haven.
+has_haven <- function() {
+  requireNamespace("haven", quietly = TRUE)
 }
