@@ -15,7 +15,8 @@ brfss_design(
   download = TRUE,
   quiet = FALSE,
   labels = FALSE,
-  na = TRUE
+  na = TRUE,
+  harmonize = NULL
 )
 }
 \arguments{
@@ -100,6 +101,18 @@ missing-type answers (don't know / not sure, refused, not asked) to
 answers; see \code{\link[=brfss_missing_codes]{brfss_missing_codes()}} for exactly which codes, and
 the same argument in \code{\link[=read_brfss]{read_brfss()}} (where the default is \code{FALSE})
 for the full details.}
+
+\item{harmonize}{Optional character vector naming rename families to
+harmonize, by concept or by any member variable, as in
+\code{\link[=brfss_harmonize]{brfss_harmonize()}}. The generations the requested years need are
+added to the read without being listed in \code{vars}, coalesced into
+one column named for the concept, and kept beside it. The coalesce
+runs after missing-type codes are cleared and before \code{labels} are
+applied, and the harmonized column always keeps its numeric codes.
+A span the rename crosswalk does not mark comparable fails before
+anything is downloaded. There is no override here: to pool across
+such a break, build the design with the generations in \code{vars} and
+call \code{\link[=brfss_harmonize]{brfss_harmonize()}} on it with \code{force = TRUE}.}
 }
 \value{
 A \code{tbl_svy} survey-design object. The underlying data carry
@@ -266,6 +279,7 @@ des |>
 }
 \seealso{
 \code{\link[=read_brfss]{read_brfss()}} for the underlying data;
+\code{\link[=brfss_harmonize]{brfss_harmonize()}} for following one measure across CDC's renames;
 \link{brfssdata-options} for the session options
 (\code{brfssdata.lonely_psu}, \code{brfssdata.module_weight_check}) this
 function consults.

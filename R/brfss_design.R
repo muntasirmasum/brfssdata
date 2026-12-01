@@ -180,6 +180,17 @@
 #'   answers; see [brfss_missing_codes()] for exactly which codes, and
 #'   the same argument in [read_brfss()] (where the default is `FALSE`)
 #'   for the full details.
+#' @param harmonize Optional character vector naming rename families to
+#'   harmonize, by concept or by any member variable, as in
+#'   [brfss_harmonize()]. The generations the requested years need are
+#'   added to the read without being listed in `vars`, coalesced into
+#'   one column named for the concept, and kept beside it. The coalesce
+#'   runs after missing-type codes are cleared and before `labels` are
+#'   applied, and the harmonized column always keeps its numeric codes.
+#'   A span the rename crosswalk does not mark comparable fails before
+#'   anything is downloaded. There is no override here: to pool across
+#'   such a break, build the design with the generations in `vars` and
+#'   call [brfss_harmonize()] on it with `force = TRUE`.
 #'
 #' @return A `tbl_svy` survey-design object. The underlying data carry
 #'   three added syntactic columns the design is built on: `brfss_wt`
@@ -195,6 +206,7 @@
 #'   group_by(GENHLTH) |>
 #'   summarize(prop = survey_prop())
 #' @seealso [read_brfss()] for the underlying data;
+#'   [brfss_harmonize()] for following one measure across CDC's renames;
 #'   [brfssdata-options] for the session options
 #'   (`brfssdata.lonely_psu`, `brfssdata.module_weight_check`) this
 #'   function consults.
@@ -210,7 +222,8 @@ brfss_design <- function(
   download = TRUE,
   quiet = FALSE,
   labels = FALSE,
-  na = TRUE
+  na = TRUE,
+  harmonize = NULL
 ) {
   # Every TRUE/FALSE formal is checked before anything is downloaded or
   # read. Left to the branches that consume them, allow_break and
@@ -223,6 +236,9 @@ brfss_design <- function(
   check_bool_arg(allow_break, "allow_break")
   check_bool_arg(pool_weights, "pool_weights")
   check_bool_arg(na, "na")
+  if (!is.null(harmonize)) {
+    harmonize <- check_harmonize_arg(harmonize, "harmonize")
+  }
   # Both session options are readable here too, so a mistyped one in a
   # .Rprofile fails now rather than after a multi-year download, read,
   # and missing-code recode.
@@ -322,6 +338,24 @@ brfss_design <- function(
       ),
       class = "brfssdata_break_error"
     )
+  }
+
+  # A second comparability guard, about the questions instead of the
+  # weights, and placed with the first for the same reason: a request
+  # the crosswalk refuses should cost no download. The families'
+  # generations then join `vars`, which is the point of the argument;
+  # without it the caller has to know every name CDC gave the measure.
+  harmonized <- NULL
+  if (!is.null(harmonize)) {
+    harmonized <- harmonize_plan(
+      harmonize,
+      years,
+      crosswalk_catalog(download = download, quiet = TRUE),
+      in_design = TRUE
+    )
+    if (!is.null(vars)) {
+      vars <- union(vars, unlist(lapply(harmonized, `[[`, "vars")))
+    }
   }
 
   auto_weights <- c(
@@ -745,6 +779,15 @@ brfss_design <- function(
         names(dat)[toupper(names(dat)) %in% toupper(vars)]
       }
     )
+  }
+  # Between the two on purpose. The label catalog knows the generations
+  # and not the concept, so coalescing before the missing-code step
+  # would carry don't-know and refused codes into a column that step
+  # never visits; coalescing after the label step would meet factors
+  # with one level set per generation.
+  if (!is.null(harmonized)) {
+    dat <- harmonize_frame(dat, harmonized)
+    note_harmonized(harmonized, quiet)
   }
   if (!is.null(labels_mode)) {
     dat <- apply_labels(

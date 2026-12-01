@@ -67,6 +67,7 @@ reference:
   - brfss_labels
   - brfss_missing_codes
   - brfss_crosswalk
+  - brfss_harmonize
 - title: Reference data
   desc: Lookup tables bundled with the package.
   contents:

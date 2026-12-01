@@ -48,7 +48,8 @@ treat a candidate family as a strong hint, not a fact. A rename is
 \emph{never} a promise of comparability (CDC renamed the variable for a
 reason), so combining generations is always your decision;
 \code{\link[=read_brfss]{read_brfss()}} points here (a \code{brfssdata_rename_note} message) when
-a requested variable is empty in years a sibling generation covers.
+a requested variable is empty in years covered by a sibling
+generation the request left out.
 }
 \section{Reading the crosswalk}{
 
@@ -73,10 +74,11 @@ definition in the question changed) while \code{FALLINJ3 -> FALLINJ4} is
 
 When every link you span is \code{TRUE}, the pooling pattern is to
 coalesce the generations into one analysis column and keep the
-originals:
+originals. \code{\link[=brfss_harmonize]{brfss_harmonize()}} does that, and checks the links for
+the years in the data before it does:
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{dat <- read_brfss(2009:2025, vars = c("ACEHURT", "ACEHURT1"))
-dat$acehurt <- dplyr::coalesce(dat$ACEHURT, dat$ACEHURT1)
+dat <- brfss_harmonize(dat, "acehurt")
 }\if{html}{\out{</div>}}
 
 \code{comparable} describes the \emph{question's definition}, not the survey's
@@ -103,6 +105,7 @@ viewer:
 brfss_crosswalk("_DRNKWK1", download = FALSE)
 }
 \seealso{
-\code{\link[=brfss_vars]{brfss_vars()}} to search variables; \code{\link[=brfss_codebook]{brfss_codebook()}} for
-a per-variable summary that includes the family.
+\code{\link[=brfss_harmonize]{brfss_harmonize()}} to coalesce a family into one column;
+\code{\link[=brfss_vars]{brfss_vars()}} to search variables; \code{\link[=brfss_codebook]{brfss_codebook()}} for a
+per-variable summary that includes the family.
 }

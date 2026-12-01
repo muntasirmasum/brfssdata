@@ -163,8 +163,9 @@ those rows, and no error is raised.
 
 Computed weekly alcohol consumption is a clean example. The variable is
 `_DRNKWK1` in 2019 to 2021, `_DRNKWK2` in 2022 and 2023, and `_DRNKWK3`
-from 2024 on, with a change in definition at each rename. Asking for the first
-two across 2021 to 2023 shows where one gives way to the other.
+from 2024 on, renamed each time the question it is computed from was
+revised. Asking for the first two across 2021 to 2023 shows where one
+gives way to the other.
 
 ```{r combine}
 drinks <- read_brfss(2021:2023, vars = c("_DRNKWK1", "_DRNKWK2"))
@@ -187,8 +188,18 @@ whose variable is empty in years a sibling generation covers gets a
 lists the whole family (`_DRNKWK1` through `_DRNKWK3` here) along with
 its review status and, for reviewed pairs, whether consecutive
 generations stayed comparable and what changed. The decision to
-coalesce remains yours; the package hands you both columns and the
-family, and stays out of the recode.
+coalesce remains yours. Once you have made it, `brfss_harmonize()` does
+the recode: it adds one column named for the family and keeps both
+originals, and it refuses when the crosswalk says the definition
+changed between the years you asked for.
+
+```{r harmonize}
+drinks <- brfss_harmonize(drinks, "drnkwk")
+
+drinks |>
+  summarise(n = n(), harmonized = sum(!is.na(drnkwk)), .by = year) |>
+  arrange(year)
+```
 
 ## Finding variables
 
