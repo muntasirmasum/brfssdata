@@ -50,7 +50,7 @@ separate discussion forum.
     `devtools::document()` rerun.
 5.  Before opening a pull request: `devtools::check()` clean (no errors,
     warnings, or notes), spelling clean
-    ([`spelling::spell_check_package()`](https://docs.ropensci.org/spelling//reference/spell_check_package.html);
+    ([`spelling::spell_check_package()`](https://docs.ropensci.org/spelling/reference/spell_check_package.html);
     legitimate words go in `inst/WORDLIST`), and tests for new behavior,
     using snapshot tests for messages, warnings, and errors.
 

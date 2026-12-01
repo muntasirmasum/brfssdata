@@ -199,21 +199,15 @@ with `NA` for those rows, and no error is raised.
 
 Computed weekly alcohol consumption is a clean example. The variable is
 `_DRNKWK1` in 2019 to 2021, `_DRNKWK2` in 2022 and 2023, and `_DRNKWK3`
-from 2024 on, with a change in definition at each rename. Asking for the
-first two across 2021 to 2023 shows where one gives way to the other.
+from 2024 on, renamed each time the question it is computed from was
+revised. Asking for the first two across 2021 to 2023 shows where one
+gives way to the other.
 
 ``` r
 
 drinks <- read_brfss(2021:2023, vars = c("_DRNKWK1", "_DRNKWK2"))
 #> Downloading BRFSS 2021 (one-time, then cached).
 #> Downloading BRFSS 2022 (one-time, then cached).
-#> ! _DRNKWK1 has no data for 2022-2023; the rename crosswalk pairs it with
-#>   _DRNKWK2 (covers 2022-2023). See brfss_crosswalk("_DRNKWK1") for the family,
-#>   its review status, and any comparability notes; combining generations is your
-#>   decision.
-#> ! _DRNKWK2 has no data for 2021; the rename crosswalk pairs it with _DRNKWK1
-#>   (covers 2021). See brfss_crosswalk("_DRNKWK2") for the family, its review
-#>   status, and any comparability notes; combining generations is your decision.
 
 drinks |>
   summarise(
@@ -240,8 +234,28 @@ whose variable is empty in years a sibling generation covers gets a
 which lists the whole family (`_DRNKWK1` through `_DRNKWK3` here) along
 with its review status and, for reviewed pairs, whether consecutive
 generations stayed comparable and what changed. The decision to coalesce
-remains yours; the package hands you both columns and the family, and
-stays out of the recode.
+remains yours. Once you have made it,
+[`brfss_harmonize()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_harmonize.md)
+does the recode: it adds one column named for the family and keeps both
+originals, and it refuses when the crosswalk says the definition changed
+between the years you asked for.
+
+``` r
+
+drinks <- brfss_harmonize(drinks, "drnkwk")
+#> ℹ Harmonized "drnkwk" from _DRNKWK1 (2021), _DRNKWK2
+#> (2022-2023).
+
+drinks |>
+  summarise(n = n(), harmonized = sum(!is.na(drnkwk)), .by = year) |>
+  arrange(year)
+#> # A tibble: 3 × 3
+#>    year      n harmonized
+#>   <int>  <int>      <int>
+#> 1  2021 438693     438693
+#> 2  2022 445132     445132
+#> 3  2023 433323     433323
+```
 
 ## Finding variables
 
@@ -460,15 +474,16 @@ see where it is and what is in it.
 brfss_cache_dir()
 #> [1] "/home/runner/.cache/R/brfssdata"
 brfss_cache_info()
-#> # A tibble: 6 × 3
+#> # A tibble: 7 × 3
 #>   file                     year     size
 #>   <chr>                   <int>    <dbl>
 #> 1 brfss_2021.parquet       2021 26033879
 #> 2 brfss_2022.parquet       2022 26280485
 #> 3 brfss_2023.parquet       2023 29077288
-#> 4 brfss_labels.parquet       NA   123791
-#> 5 brfss_variables.parquet    NA    64294
-#> 6 manifest.json              NA    19867
+#> 4 brfss_crosswalk.parquet    NA    29599
+#> 5 brfss_labels.parquet       NA   123791
+#> 6 brfss_variables.parquet    NA    64294
+#> 7 manifest.json              NA    19867
 ```
 
 Because reads come from the cache, a year you have already downloaded is

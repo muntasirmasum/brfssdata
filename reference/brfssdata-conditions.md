@@ -72,8 +72,8 @@ analytical note, suppress its class, e.g.
   flag also raises a class of its own on one pattern,
   `brfssdata_bad_<argument>_arg`: `na` raises `brfssdata_bad_na_arg`,
   and likewise for `download`, `quiet`, `refresh`, `verify`, `catalogs`,
-  `allow_break`, `pool_weights`, and `unsafe_weight`. One handler on the
-  shared class catches them all.
+  `allow_break`, `pool_weights`, `unsafe_weight`, and `force`. One
+  handler on the shared class catches them all.
 
 - `brfssdata_bad_labels_arg`:
 
@@ -108,6 +108,35 @@ analytical note, suppress its class, e.g.
 
   The requested years span the 2011 redesign and `allow_break = TRUE`
   was not set.
+
+- `brfssdata_bad_harmonize_arg`:
+
+  `concepts` in
+  [`brfss_harmonize()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_harmonize.md),
+  or `harmonize` in
+  [`brfss_design()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_design.md),
+  is not a character vector of names.
+
+- `brfssdata_bad_concept`:
+
+  A name given to harmonize belongs to no rename family, or its family
+  has no variable in the years at hand.
+
+- `brfssdata_comparability_error`:
+
+  The years span a rename the crosswalk marks not comparable, or has not
+  reviewed, and `force = TRUE` was not set; the message names each such
+  link and quotes the crosswalk's note.
+  [`brfss_design()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_design.md)
+  raises it before anything is downloaded.
+
+- `brfssdata_harmonize_error`:
+
+  The data cannot be harmonized as given: not a data frame or design
+  with a `year` column, no rows, a generation the years need is not a
+  column, a column already carries the concept's name, the generations
+  are factors or of mixed type, or a row holds a value in more than one
+  generation.
 
 - `brfssdata_not_cached`:
 
@@ -165,6 +194,12 @@ analytical note, suppress its class, e.g.
 - `brfssdata_break_warning`:
 
   Pooling across the 2011 redesign with `allow_break = TRUE`.
+
+- `brfssdata_comparability_warning`:
+
+  [`brfss_harmonize()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_harmonize.md)
+  coalesced across a rename the crosswalk marks not comparable or has
+  not reviewed, because `force = TRUE` was set.
 
 - `brfssdata_intermediate_weight_warning`:
 
@@ -314,9 +349,18 @@ analytical note, suppress its class, e.g.
 
 - `brfssdata_rename_note`:
 
-  A requested variable is empty in years a sibling generation from the
-  rename crosswalk covers; see
+  A requested variable is empty in years covered by a sibling generation
+  from the rename crosswalk that the request left out; see
   [`brfss_crosswalk()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_crosswalk.md).
+
+- `brfssdata_harmonize_note`:
+
+  What
+  [`brfss_harmonize()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_harmonize.md),
+  or `harmonize` in
+  [`brfss_design()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_design.md),
+  coalesced: each generation with the years it supplied, and any
+  requested years no generation covers. Suppressed by `quiet = TRUE`.
 
 - `brfssdata_case_match_note`:
 

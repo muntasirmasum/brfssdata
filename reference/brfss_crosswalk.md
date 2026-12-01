@@ -18,7 +18,8 @@ variable for a reason), so combining generations is always your
 decision;
 [`read_brfss()`](https://muntasirmasum.github.io/brfssdata/reference/read_brfss.md)
 points here (a `brfssdata_rename_note` message) when a requested
-variable is empty in years a sibling generation covers.
+variable is empty in years covered by a sibling generation the request
+left out.
 
 ## Usage
 
@@ -81,10 +82,13 @@ definition in the question changed) while `FALLINJ3 -> FALLINJ4` is
 `TRUE`: the later two generations pool, all three do not.
 
 When every link you span is `TRUE`, the pooling pattern is to coalesce
-the generations into one analysis column and keep the originals:
+the generations into one analysis column and keep the originals.
+[`brfss_harmonize()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_harmonize.md)
+does that, and checks the links for the years in the data before it
+does:
 
     dat <- read_brfss(2009:2025, vars = c("ACEHURT", "ACEHURT1"))
-    dat$acehurt <- dplyr::coalesce(dat$ACEHURT, dat$ACEHURT1)
+    dat <- brfss_harmonize(dat, "acehurt")
 
 `comparable` describes the *question's definition*, not the survey's
 weighting: a family spanning 2010/2011 can be `TRUE` as a measure while
@@ -103,6 +107,8 @@ console width. To read them in full, pull the column or open the viewer:
 
 ## See also
 
+[`brfss_harmonize()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_harmonize.md)
+to coalesce a family into one column;
 [`brfss_vars()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_vars.md)
 to search variables;
 [`brfss_codebook()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_codebook.md)

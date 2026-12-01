@@ -2,6 +2,32 @@
 
 ## brfssdata (development version)
 
+- [`brfss_harmonize()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_harmonize.md)
+  follows one measure across CDC’s renames. It coalesces the generations
+  of a rename family into one column named for the concept (`acehurt`
+  from `ACEHURT` and `ACEHURT1`) and keeps the originals. Before it
+  does, it reads the crosswalk’s `comparable` verdicts for the years in
+  the data, link by link, and refuses a span that crosses a changed or
+  unreviewed definition, naming the link and quoting the crosswalk’s
+  note (`brfssdata_comparability_error`). A family with a break in its
+  history still pools when the years stay on one side of it.
+  `force = TRUE` pools anyway and warns. It takes a tibble from
+  [`read_brfss()`](https://muntasirmasum.github.io/brfssdata/reference/read_brfss.md)
+  or a design from
+  [`brfss_design()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_design.md)
+  ([\#6](https://github.com/muntasirmasum/brfssdata/issues/6)).
+- [`brfss_design()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_design.md)
+  gains `harmonize`, which adds a family’s generations to the read
+  without their being listed in `vars`, refuses a broken span before
+  anything is downloaded, and coalesces after missing-type codes are
+  cleared and before labels are applied. The harmonized column keeps its
+  numeric codes under `labels`.
+- The rename note from
+  [`read_brfss()`](https://muntasirmasum.github.io/brfssdata/reference/read_brfss.md)
+  now names only the sibling generations a request left out. Reading a
+  whole family by name, which is what harmonizing needs, no longer
+  raises it.
+
 ## brfssdata 0.1.1
 
 CRAN release: 2026-10-18

@@ -31,7 +31,8 @@ brfss_design(
   download = TRUE,
   quiet = FALSE,
   labels = FALSE,
-  na = TRUE
+  na = TRUE,
+  harmonize = NULL
 )
 ```
 
@@ -147,6 +148,22 @@ brfss_design(
   for exactly which codes, and the same argument in
   [`read_brfss()`](https://muntasirmasum.github.io/brfssdata/reference/read_brfss.md)
   (where the default is `FALSE`) for the full details.
+
+- harmonize:
+
+  Optional character vector naming rename families to harmonize, by
+  concept or by any member variable, as in
+  [`brfss_harmonize()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_harmonize.md).
+  The generations the requested years need are added to the read without
+  being listed in `vars`, coalesced into one column named for the
+  concept, and kept beside it. The coalesce runs after missing-type
+  codes are cleared and before `labels` are applied, and the harmonized
+  column always keeps its numeric codes. A span the rename crosswalk
+  does not mark comparable fails before anything is downloaded. There is
+  no override here: to pool across such a break, build the design with
+  the generations in `vars` and call
+  [`brfss_harmonize()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_harmonize.md)
+  on it with `force = TRUE`.
 
 ## Value
 
@@ -285,6 +302,8 @@ stratum column, and whether a cluster term applies
 
 [`read_brfss()`](https://muntasirmasum.github.io/brfssdata/reference/read_brfss.md)
 for the underlying data;
+[`brfss_harmonize()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_harmonize.md)
+for following one measure across CDC's renames;
 [brfssdata-options](https://muntasirmasum.github.io/brfssdata/reference/brfssdata-options.md)
 for the session options (`brfssdata.lonely_psu`,
 `brfssdata.module_weight_check`) this function consults.

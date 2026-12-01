@@ -34,6 +34,8 @@ Search the catalogs, read the codebook, follow renames.
   : Codes CDC uses for missing-type answers
 - [`brfss_crosswalk()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_crosswalk.md)
   : Rename crosswalk: which variables are generations of one measure
+- [`brfss_harmonize()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_harmonize.md)
+  : Harmonize a renamed variable across survey years
 
 ## Reference data
 
