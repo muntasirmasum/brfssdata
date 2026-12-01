@@ -77,7 +77,13 @@ analytical note, suppress its class, e.g.
 
 - `brfssdata_bad_labels_arg`:
 
-  `labels` is something other than `TRUE`, `FALSE`, or `"both"`.
+  `labels` is something other than `TRUE`, `FALSE`, `"both"`, or
+  `"haven"`.
+
+- `brfssdata_haven_required`:
+
+  `labels = "haven"` was requested and the haven package is not
+  installed; raised before anything is downloaded.
 
 - `brfssdata_bad_n_arg`:
 
@@ -244,8 +250,8 @@ analytical note, suppress its class, e.g.
 
   Label wording for a variable changed meaning (not just formatting)
   across the requested years, so it kept CDC's numeric codes instead of
-  converting to a factor; read the years separately if each year's own
-  wording is wanted.
+  being converted to a factor or a labelled column; read the years
+  separately if each year's own wording is wanted.
 
 - `brfssdata_na_coverage_warning`:
 

@@ -433,44 +433,42 @@ renumbered file that line matches nothing, and every don’t-know answer
 stays in the estimation sample.</p>
 <p>Two routes keep the codes. The plain one is to export the raw codes,
 as <code>for_stata</code> does above, and ship the relevant slice of
-<code><a href="../reference/brfss_labels.html">brfss_labels()</a></code> alongside as a codebook. The other builds
-Stata value labels from that same catalog, so the <code>.dta</code>
-carries the true codes and their meanings together:</p>
+<code><a href="../reference/brfss_labels.html">brfss_labels()</a></code> alongside as a codebook. The other is
+<code>labels = "haven"</code>, which returns haven’s labelled columns:
+the values stay CDC’s codes, and the labels ride along for
+<code><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">write_dta()</a></code> to turn into Stata value labels, so the
+<code>.dta</code> carries the true codes and their meanings
+together:</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">codes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/brfss_labels.html">brfss_labels</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GENHLTH"</span>, <span class="st">"SEXVAR"</span><span class="op">)</span>, years <span class="op">=</span> <span class="fl">2023</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">label_from_catalog</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">name</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">map</span> <span class="op">&lt;-</span> <span class="va">codes</span><span class="op">[</span><span class="va">codes</span><span class="op">$</span><span class="va">variable</span> <span class="op">==</span> <span class="va">name</span>, <span class="op">]</span></span>
-<span>  <span class="va">map</span> <span class="op">&lt;-</span> <span class="va">map</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">map</span><span class="op">$</span><span class="va">code</span><span class="op">)</span>, <span class="op">]</span></span>
-<span>  <span class="fu"><a href="https://haven.tidyverse.org/reference/labelled.html" class="external-link">labelled</a></span><span class="op">(</span><span class="va">x</span>, <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">map</span><span class="op">$</span><span class="va">code</span>, <span class="va">map</span><span class="op">$</span><span class="va">label</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="va">labeled_codes</span> <span class="op">&lt;-</span> <span class="va">for_stata</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    GENHLTH <span class="op">=</span> <span class="fu">label_from_catalog</span><span class="op">(</span><span class="va">GENHLTH</span>, <span class="st">"GENHLTH"</span><span class="op">)</span>,</span>
-<span>    SEXVAR <span class="op">=</span> <span class="fu">label_from_catalog</span><span class="op">(</span><span class="va">SEXVAR</span>, <span class="st">"SEXVAR"</span><span class="op">)</span></span>
-<span>  <span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">labeled_codes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_brfss.html">read_brfss</a></span><span class="op">(</span></span>
+<span>  <span class="fl">2023</span>,</span>
+<span>  vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GENHLTH"</span>, <span class="st">"SEXVAR"</span><span class="op">)</span>,</span>
+<span>  labels <span class="op">=</span> <span class="st">"haven"</span>,</span>
+<span>  quiet <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">codes_dta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".dta"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">write_dta</a></span><span class="op">(</span><span class="va">labeled_codes</span>, <span class="va">codes_dta</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">read_dta</a></span><span class="op">(</span><span class="va">codes_dta</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span>value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">GENHLTH</span><span class="op">)</span>, label <span class="op">=</span> <span class="fu"><a href="https://forcats.tidyverse.org/reference/as_factor.html" class="external-link">as_factor</a></span><span class="op">(</span><span class="va">GENHLTH</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 7 × 3</span></span></span>
-<span><span class="co">#&gt;   value label                  n</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 Excellent            582</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 Very good           <span style="text-decoration: underline;">1</span>442</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 Good                <span style="text-decoration: underline;">1</span>752</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     4 Fair                 925</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     5 Poor                 286</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     7 Dont know/Not Sure     8</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>     9 Refused                5</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 8 × 3</span></span></span>
+<span><span class="co">#&gt;   value label                   n</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1 Excellent           <span style="text-decoration: underline;">63</span>410</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     2 Very good          <span style="text-decoration: underline;">142</span>115</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     3 Good               <span style="text-decoration: underline;">144</span>209</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     4 Fair                <span style="text-decoration: underline;">61</span>955</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     5 Poor                <span style="text-decoration: underline;">20</span>372</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     7 Dont know/Not Sure    897</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>     9 Refused               361</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span>    <span style="color: #BB0000;">NA</span> <span style="color: #BB0000;">NA</span>                      4</span></span></code></pre></div>
 <p>CDC’s 7 and 9 survive, and <code>label list</code> in Stata shows the
-wording against them. Do this only for the variables the analysis
-touches. The catalog is per year and per variable, so a multi-year
-extract needs its labels checked for drift before one year’s map is
-applied to another.</p>
+wording against them. Each column also arrives with CDC’s description of
+the variable as its Stata variable label. The catalog is per year and
+per variable, so across several years the mode applies one year’s map to
+another only when the codes and their meaning did not move; a variable
+that fails that check stays as plain codes.</p>
 </div>
 </div>
 <div class="section level2">

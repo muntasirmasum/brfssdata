@@ -13,7 +13,9 @@ through 6 &quot;Residential telephone numbers&quot;). Those keep their numeric
 codes, because a factor would merge the codes into one level, and the
 read paths say so with a brfssdata_duplicate_label_note message. For
 variables that are not complete, the catalog still documents the
-special codes (typically 77/88/99) so you can recode by hand."><meta property="og:description" content="Returns the value-label catalog that accompanies the data releases:
+special codes (typically 77/88/99) so you can recode by hand, and
+read_brfss(labels = &quot;haven&quot;) attaches them as value labels, which
+a labelled column can hold without disturbing the other values."><meta property="og:description" content="Returns the value-label catalog that accompanies the data releases:
 one row per year, variable, and numeric code, with the label text from
 CDC's SAS format libraries. Labels cover 1998 onward; CDC does not
 distribute usable format libraries for earlier years.
@@ -27,7 +29,9 @@ through 6 &quot;Residential telephone numbers&quot;). Those keep their numeric
 codes, because a factor would merge the codes into one level, and the
 read paths say so with a brfssdata_duplicate_label_note message. For
 variables that are not complete, the catalog still documents the
-special codes (typically 77/88/99) so you can recode by hand."><meta property="og:image" content="https://muntasirmasum.github.io/brfssdata/logo.svg"></head><body>
+special codes (typically 77/88/99) so you can recode by hand, and
+read_brfss(labels = &quot;haven&quot;) attaches them as value labels, which
+a labelled column can hold without disturbing the other values."><meta property="og:image" content="https://muntasirmasum.github.io/brfssdata/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -93,7 +97,9 @@ through 6 "Residential telephone numbers"). Those keep their numeric
 codes, because a factor would merge the codes into one level, and the
 read paths say so with a <code>brfssdata_duplicate_label_note</code> message. For
 variables that are not <code>complete</code>, the catalog still documents the
-special codes (typically 77/88/99) so you can recode by hand.</p>
+special codes (typically 77/88/99) so you can recode by hand, and
+<code>read_brfss(labels = "haven")</code> attaches them as value labels, which
+a labelled column can hold without disturbing the other values.</p>
     </div>
 
     <div class="section level2">

@@ -195,6 +195,41 @@ code-based recodes.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> <span style="color: #BB0000;">NA</span>              <span style="text-decoration: underline;">1</span>262</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="labels-haven-codes-and-labels-together">labels = “haven”: codes and labels together<a class="anchor" aria-label="anchor" href="#labels-haven-codes-and-labels-together"></a>
+</h2>
+<p>A factor replaces the codes with their labels. Data headed for Stata,
+SPSS, or the labelled and ipumsr packages usually need both at once, and
+<code>labels = "haven"</code> returns haven’s labelled columns: the
+values stay CDC’s codes and the labels ride along as an attribute. It
+needs the haven package.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/read_brfss.html">read_brfss</a></span><span class="op">(</span><span class="fl">2023</span>, vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GENHLTH"</span>, <span class="st">"PHYSHLTH"</span><span class="op">)</span>, labels <span class="op">=</span> <span class="st">"haven"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 433,323 × 3</span></span></span>
+<span><span class="co">#&gt;    GENHLTH       PHYSHLTH   year</span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;dbl+lbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl+lbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> 2<span style="color: #949494;"> [Very good]</span> 88<span style="color: #949494;"> [None]</span>  <span style="text-decoration: underline;">2</span>023</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> 2<span style="color: #949494;"> [Very good]</span> 88<span style="color: #949494;"> [None]</span>  <span style="text-decoration: underline;">2</span>023</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> 4<span style="color: #949494;"> [Fair]</span>       6         <span style="text-decoration: underline;">2</span>023</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> 2<span style="color: #949494;"> [Very good]</span>  2         <span style="text-decoration: underline;">2</span>023</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> 4<span style="color: #949494;"> [Fair]</span>      88<span style="color: #949494;"> [None]</span>  <span style="text-decoration: underline;">2</span>023</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> 3<span style="color: #949494;"> [Good]</span>       2         <span style="text-decoration: underline;">2</span>023</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> 4<span style="color: #949494;"> [Fair]</span>       8         <span style="text-decoration: underline;">2</span>023</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> 4<span style="color: #949494;"> [Fair]</span>       1         <span style="text-decoration: underline;">2</span>023</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> 3<span style="color: #949494;"> [Good]</span>       5         <span style="text-decoration: underline;">2</span>023</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> 3<span style="color: #949494;"> [Good]</span>      88<span style="color: #949494;"> [None]</span>  <span style="text-decoration: underline;">2</span>023</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 433,313 more rows</span></span></span></code></pre></div>
+<p>Because nothing is recoded, this mode asks less of a format.
+<code>PHYSHLTH</code> is labelled here, with names for 77, 88, and 99
+and its day counts left as numbers, and a format that gives several
+codes the same label is labelled too. Three things still leave a
+variable as plain codes: one code carrying two labels, a code set that
+differs across the requested years, and wording that changed meaning,
+which raises the same <code>brfssdata_label_drift_warning</code>. Each
+column the variable catalog describes also carries that description as
+its variable label. The <em>Using the data outside R</em> article uses
+this mode to write a Stata file that keeps CDC’s codes.</p>
+</div>
+<div class="section level2">
 <h2 id="missing-type-codes-become-na-with-na-true">Missing-type codes become NA with <code>na = TRUE</code><a class="anchor" aria-label="anchor" href="#missing-type-codes-become-na-with-na-true"></a>
 </h2>
 <p>Labeling renames codes; deciding which of them mean missing is a
@@ -204,7 +239,7 @@ levels like any other, which is why a labeled <code>GENHLTH</code> has
 seven levels instead of five. <code>na = TRUE</code> sets the codes CDC
 uses for missing-type answers (don’t know, refused, not asked, blank) to
 <code>NA</code> first, using the same catalog.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/read_brfss.html">read_brfss</a></span><span class="op">(</span><span class="fl">2023</span>, vars <span class="op">=</span> <span class="st">"GENHLTH"</span>, labels <span class="op">=</span> <span class="cn">TRUE</span>, na <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">GENHLTH</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 2</span></span></span>
@@ -229,7 +264,7 @@ estimate anyone wants.</li>
 <p><code><a href="../reference/brfss_missing_codes.html">brfss_missing_codes()</a></code> lists exactly which year,
 variable, and code combinations the switch clears, so the behavior is
 auditable.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/brfss_missing_codes.html">brfss_missing_codes</a></span><span class="op">(</span><span class="st">"GENHLTH"</span>, years <span class="op">=</span> <span class="fl">2023</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 4</span></span></span>
 <span><span class="co">#&gt;    year variable  code label             </span></span>
@@ -251,7 +286,7 @@ to answer can no longer be asked of the result.</p>
 the distinction from the catalog, which already carries the reason in
 its <code>label</code> column. Join it on year and code, keep the reason
 in a column of its own, and clear the value afterwards:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reasons</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/brfss_missing_codes.html">brfss_missing_codes</a></span><span class="op">(</span><span class="st">"PHYSHLTH"</span>, years <span class="op">=</span> <span class="fl">2023</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    reason <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/case-and-replace-when.html" class="external-link">case_when</a></span><span class="op">(</span></span>
@@ -296,7 +331,7 @@ averages the column as-is: with 77 and 99 cleared, the healthiest
 respondents still carry the value 88, and mean “days of poor physical
 health” comes out absurdly high. Recode it yourself, on purpose, before
 any arithmetic:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_brfss.html">read_brfss</a></span><span class="op">(</span><span class="fl">2023</span>, vars <span class="op">=</span> <span class="st">"PHYSHLTH"</span>, na <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>PHYSHLTH <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/replace.html" class="external-link">replace</a></span><span class="op">(</span><span class="va">PHYSHLTH</span>, <span class="va">PHYSHLTH</span> <span class="op">==</span> <span class="fl">88</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">PHYSHLTH</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -312,7 +347,7 @@ missing answer as “not fair/poor”, which is a claim about people who
 refused to answer. Comparisons that propagate <code>NA</code>, like
 <code>GENHLTH &gt;= 4</code>, keep the missingness honest, and survey
 estimators then handle it explicitly.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_brfss.html">read_brfss</a></span><span class="op">(</span><span class="fl">2023</span>, vars <span class="op">=</span> <span class="st">"GENHLTH"</span>, na <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co"># NA stays NA:</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">GENHLTH</span> <span class="op">&gt;=</span> <span class="fl">4</span>, useNA <span class="op">=</span> <span class="st">"ifany"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -335,7 +370,7 @@ are <code>brfssdata_na_coverage_note</code> and
 <code>brfssdata_na_coverage_warning</code>; label drift is
 <code>brfssdata_label_drift_warning</code>. The full catalog is in
 <code>?brfssdata-conditions</code>.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">withCallingHandlers</a></span><span class="op">(</span></span>
 <span>  <span class="va">des</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/brfss_design.html">brfss_design</a></span><span class="op">(</span><span class="fl">2019</span><span class="op">:</span><span class="fl">2023</span>, vars <span class="op">=</span> <span class="st">"GENHLTH"</span><span class="op">)</span>,</span>
 <span>  brfssdata_na_note <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">cnd</span><span class="op">)</span> <span class="op">{</span></span>
@@ -351,7 +386,7 @@ variable, year, and code, so a quiet read is still auditable. Most dplyr
 verbs carry it along, but <code><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise()</a></code> drops it, so read it
 off the object <code><a href="../reference/read_brfss.html">read_brfss()</a></code> returned rather than out of the
 middle of a pipeline.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">recoded</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_brfss.html">read_brfss</a></span><span class="op">(</span></span>
 <span>  <span class="fl">2023</span>,</span>
 <span>  vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GENHLTH"</span>, <span class="st">"PHYSHLTH"</span><span class="op">)</span>,</span>

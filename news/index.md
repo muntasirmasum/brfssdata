@@ -32,6 +32,40 @@
   now names only the sibling generations a request left out. Reading a
   whole family by name, which is what harmonizing needs, no longer
   raises it.
+- `labels = "haven"` in
+  [`read_brfss()`](https://muntasirmasum.github.io/brfssdata/reference/read_brfss.md)
+  and
+  [`brfss_design()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_design.md)
+  returns haven’s labelled columns, for handing data to Stata, SPSS, or
+  the labelled and ipumsr packages. The values stay CDC’s codes, the
+  value labels ride along, and each column the variable catalog
+  describes carries that description as its variable label. Nothing is
+  recoded, so the mode labels what a factor cannot: partial maps such as
+  `PHYSHLTH`, where 77, 88, and 99 get names and the day counts stay
+  numbers, and formats that give several codes the same label. A code
+  with two labels, a code set that differs across the requested years,
+  and wording that changed meaning still keep plain codes. haven is
+  suggested, not required, and its absence is reported before anything
+  is downloaded
+  ([\#8](https://github.com/muntasirmasum/brfssdata/issues/8)).
+- `brfss_scales` is a new bundled table of how CDC stores its calculated
+  variables: the divisor for each variable and year, with the unit, for
+  60 variables and 284 variable-years from 1987 to 2025. CDC stores
+  these as whole numbers with implied decimals (a stored 2704 in `_BMI5`
+  is 27.04), and the scale does not follow the name: `_BMI2` is stored
+  times 10 in 2000, times 10,000 in 2001, and times 100 in 2002; `HTM`
+  and `WTKG` are true meters and kilograms in 2001 and hundredths from
+  2002; `_PACKDAY` is true packs in 2022 and hundredths in 2024. Each
+  divisor was found by recomputing the variable from the raw answers in
+  the same year’s file, and CDC’s own wording is quoted beside it. Where
+  the two disagree the table follows the file and says so: CDC’s 2005
+  codebook gives the 2002 to 2009 fruit and vegetable servings two
+  implied decimals, and the files hold one. The package still never
+  rescales
+  ([\#11](https://github.com/muntasirmasum/brfssdata/issues/11)).
+- [`brfss_codebook()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_codebook.md)
+  cards report the stored scale from `brfss_scales`, year by year where
+  a name’s scale moved, and gain a `scale` list-column.
 
 ## brfssdata 0.1.1
 

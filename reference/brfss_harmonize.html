@@ -178,8 +178,10 @@ hold them; read with <code>na = TRUE</code> to clear them first.
 <code><a href="brfss_design.html">brfss_design()</a></code> clears them before it harmonizes.</p>
 <p>Harmonize before labeling. Generations already converted to factors
 (<code>labels = TRUE</code>) each carry their own level set and are refused.
-The harmonized column itself is never converted; the generations'
-entries in <code><a href="brfss_labels.html">brfss_labels()</a></code> describe its codes.</p>
+Generations read with <code>labels = "haven"</code> still hold their codes and
+are coalesced on them. Either way the harmonized column itself is
+never labelled; the generations' entries in <code><a href="brfss_labels.html">brfss_labels()</a></code>
+describe its codes.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

@@ -126,6 +126,44 @@ read_brfss(2023, vars = "GENHLTH", labels = "both", na = TRUE) |>
 #> 6 NA              1262
 ```
 
+## labels = “haven”: codes and labels together
+
+A factor replaces the codes with their labels. Data headed for Stata,
+SPSS, or the labelled and ipumsr packages usually need both at once, and
+`labels = "haven"` returns haven’s labelled columns: the values stay
+CDC’s codes and the labels ride along as an attribute. It needs the
+haven package.
+
+``` r
+
+read_brfss(2023, vars = c("GENHLTH", "PHYSHLTH"), labels = "haven")
+#> # A tibble: 433,323 × 3
+#>    GENHLTH       PHYSHLTH   year
+#>    <dbl+lbl>     <dbl+lbl> <int>
+#>  1 2 [Very good] 88 [None]  2023
+#>  2 2 [Very good] 88 [None]  2023
+#>  3 4 [Fair]       6         2023
+#>  4 2 [Very good]  2         2023
+#>  5 4 [Fair]      88 [None]  2023
+#>  6 3 [Good]       2         2023
+#>  7 4 [Fair]       8         2023
+#>  8 4 [Fair]       1         2023
+#>  9 3 [Good]       5         2023
+#> 10 3 [Good]      88 [None]  2023
+#> # ℹ 433,313 more rows
+```
+
+Because nothing is recoded, this mode asks less of a format. `PHYSHLTH`
+is labelled here, with names for 77, 88, and 99 and its day counts left
+as numbers, and a format that gives several codes the same label is
+labelled too. Three things still leave a variable as plain codes: one
+code carrying two labels, a code set that differs across the requested
+years, and wording that changed meaning, which raises the same
+`brfssdata_label_drift_warning`. Each column the variable catalog
+describes also carries that description as its variable label. The
+*Using the data outside R* article uses this mode to write a Stata file
+that keeps CDC’s codes.
+
 ## Missing-type codes become NA with `na = TRUE`
 
 Labeling renames codes; deciding which of them mean missing is a

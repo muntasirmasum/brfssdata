@@ -116,8 +116,10 @@ them; read with `na = TRUE` to clear them first.
 clears them before it harmonizes.
 
 Harmonize before labeling. Generations already converted to factors
-(`labels = TRUE`) each carry their own level set and are refused. The
-harmonized column itself is never converted; the generations' entries in
+(`labels = TRUE`) each carry their own level set and are refused.
+Generations read with `labels = "haven"` still hold their codes and are
+coalesced on them. Either way the harmonized column itself is never
+labelled; the generations' entries in
 [`brfss_labels()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_labels.md)
 describe its codes.
 

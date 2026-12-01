@@ -139,7 +139,12 @@ shared class catches them all.</p></dd>
 
 <dt><code>brfssdata_bad_labels_arg</code></dt>
 <dd><p><code>labels</code> is something other than
-<code>TRUE</code>, <code>FALSE</code>, or <code>"both"</code>.</p></dd>
+<code>TRUE</code>, <code>FALSE</code>, <code>"both"</code>, or <code>"haven"</code>.</p></dd>
+
+<dt><code>brfssdata_haven_required</code></dt>
+<dd><p><code>labels = "haven"</code> was requested
+and the haven package is not installed; raised before anything
+is downloaded.</p></dd>
 
 <dt><code>brfssdata_bad_n_arg</code></dt>
 <dd><p><code>n</code> in <code>print.brfss_codebook()</code> is not
@@ -292,8 +297,8 @@ contributing year.</p></dd>
 <dd><p>Label wording for a
 variable changed meaning (not just formatting) across the
 requested years, so it kept CDC's numeric codes instead of
-converting to a factor; read the years separately if each
-year's own wording is wanted.</p></dd>
+being converted to a factor or a labelled column; read the
+years separately if each year's own wording is wanted.</p></dd>
 
 <dt><code>brfssdata_na_coverage_warning</code></dt>
 <dd><p><code>na = TRUE</code> recoded nothing

@@ -15,7 +15,9 @@ several codes the same label (`NUMPHON2` in 2003 labels codes 2 through
 because a factor would merge the codes into one level, and the read
 paths say so with a `brfssdata_duplicate_label_note` message. For
 variables that are not `complete`, the catalog still documents the
-special codes (typically 77/88/99) so you can recode by hand.
+special codes (typically 77/88/99) so you can recode by hand, and
+`read_brfss(labels = "haven")` attaches them as value labels, which a
+labelled column can hold without disturbing the other values.
 
 ## Usage
 

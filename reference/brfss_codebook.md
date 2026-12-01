@@ -47,16 +47,24 @@ brfss_codebook(vars, years = NULL, download = TRUE, quiet = TRUE)
 A tibble of class `brfss_codebook` with columns `variable`, `label`
 (most recent wording), `years` (compact range string), `values`
 (list-column: `year`, `code`, `label`, `complete`, `missing` per row),
-`missing_codes` (list-column, the `missing` subset), `concept`, and
-`related` (list-column of sibling generations from the crosswalk).
+`missing_codes` (list-column, the `missing` subset), `scale`
+(list-column: the variable's rows of
+[brfss_scales](https://muntasirmasum.github.io/brfssdata/reference/brfss_scales.md),
+empty for a variable with no entry), `concept`, and `related`
+(list-column of sibling generations from the crosswalk).
 
 ## Details
 
-The card documents codes and labels only. It carries no units, no scale
-factor, and no valid range, so a calculated variable CDC stores scaled
-(`_BMI5` and `_DRNKWK2` carry two implied decimals) looks no different
-here from an unscaled one, and a range format lists its special codes
-without the ordinary values around them. Read magnitudes against CDC's
+The card documents codes and labels, and for the calculated variables
+CDC stores with implied decimals it says what to divide by, year by
+year, from
+[brfss_scales](https://muntasirmasum.github.io/brfssdata/reference/brfss_scales.md)
+(a stored 2704 in `_BMI5` is a BMI of 27.04, and `_BMI2` was stored at
+three different scales in three years). It carries no valid range, so a
+range format lists its special codes without the ordinary values around
+them, and a variable with no entry in
+[brfss_scales](https://muntasirmasum.github.io/brfssdata/reference/brfss_scales.md)
+is not thereby certified unscaled. Read magnitudes against CDC's
 codebook for the year, whose address is
 `brfss_year_info()$codebook_url`.
 
@@ -70,7 +78,8 @@ property of the year's file rather than of the catalogs.
 [`brfss_vars()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_vars.md),
 [`brfss_labels()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_labels.md),
 [`brfss_missing_codes()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_missing_codes.md),
-[`brfss_crosswalk()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_crosswalk.md).
+[`brfss_crosswalk()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_crosswalk.md),
+[brfss_scales](https://muntasirmasum.github.io/brfssdata/reference/brfss_scales.md).
 
 ## Examples
 

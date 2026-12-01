@@ -412,47 +412,46 @@ estimation sample.
 Two routes keep the codes. The plain one is to export the raw codes, as
 `for_stata` does above, and ship the relevant slice of
 [`brfss_labels()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_labels.md)
-alongside as a codebook. The other builds Stata value labels from that
-same catalog, so the `.dta` carries the true codes and their meanings
-together:
+alongside as a codebook. The other is `labels = "haven"`, which returns
+haven’s labelled columns: the values stay CDC’s codes, and the labels
+ride along for
+[`write_dta()`](https://haven.tidyverse.org/reference/read_dta.html) to
+turn into Stata value labels, so the `.dta` carries the true codes and
+their meanings together:
 
 ``` r
 
-codes <- brfss_labels(c("GENHLTH", "SEXVAR"), years = 2023)
-
-label_from_catalog <- function(x, name) {
-  map <- codes[codes$variable == name, ]
-  map <- map[order(map$code), ]
-  labelled(x, setNames(map$code, map$label))
-}
-
-labeled_codes <- for_stata |>
-  mutate(
-    GENHLTH = label_from_catalog(GENHLTH, "GENHLTH"),
-    SEXVAR = label_from_catalog(SEXVAR, "SEXVAR")
-  )
+labeled_codes <- read_brfss(
+  2023,
+  vars = c("GENHLTH", "SEXVAR"),
+  labels = "haven",
+  quiet = TRUE
+)
 
 codes_dta <- tempfile(fileext = ".dta")
 write_dta(labeled_codes, codes_dta)
 
 read_dta(codes_dta) |>
   count(value = as.numeric(GENHLTH), label = as_factor(GENHLTH))
-#> # A tibble: 7 × 3
-#>   value label                  n
-#>   <dbl> <fct>              <int>
-#> 1     1 Excellent            582
-#> 2     2 Very good           1442
-#> 3     3 Good                1752
-#> 4     4 Fair                 925
-#> 5     5 Poor                 286
-#> 6     7 Dont know/Not Sure     8
-#> 7     9 Refused                5
+#> # A tibble: 8 × 3
+#>   value label                   n
+#>   <dbl> <fct>               <int>
+#> 1     1 Excellent           63410
+#> 2     2 Very good          142115
+#> 3     3 Good               144209
+#> 4     4 Fair                61955
+#> 5     5 Poor                20372
+#> 6     7 Dont know/Not Sure    897
+#> 7     9 Refused               361
+#> 8    NA NA                      4
 ```
 
 CDC’s 7 and 9 survive, and `label list` in Stata shows the wording
-against them. Do this only for the variables the analysis touches. The
-catalog is per year and per variable, so a multi-year extract needs its
-labels checked for drift before one year’s map is applied to another.
+against them. Each column also arrives with CDC’s description of the
+variable as its Stata variable label. The catalog is per year and per
+variable, so across several years the mode applies one year’s map to
+another only when the codes and their meaning did not move; a variable
+that fails that check stays as plain codes.
 
 ## CSV
 

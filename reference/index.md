@@ -43,6 +43,8 @@ Lookup tables bundled with the package.
 
 - [`brfss_states`](https://muntasirmasum.github.io/brfssdata/reference/brfss_states.md)
   : BRFSS reporting jurisdictions: FIPS codes, names, and Census regions
+- [`brfss_scales`](https://muntasirmasum.github.io/brfssdata/reference/brfss_scales.md)
+  : How CDC stores its calculated variables: implied decimals by year
 
 ## Cite
 
