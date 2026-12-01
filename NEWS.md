@@ -5,6 +5,24 @@
   tigris: estimates for every reporting area from one design, the
   checks for areas with no data or no polygon, a classed scale with an
   explicit no-data class, and what a map of estimates hides.
+* `brfss_harmonize()` follows one measure across CDC's renames. It
+  coalesces the generations of a rename family into one column named
+  for the concept (`acehurt` from `ACEHURT` and `ACEHURT1`) and keeps
+  the originals. Before it does, it reads the crosswalk's `comparable`
+  verdicts for the years in the data, link by link, and refuses a span
+  that crosses a changed or unreviewed definition, naming the link and
+  quoting the crosswalk's note (`brfssdata_comparability_error`). A
+  family with a break in its history still pools when the years stay on
+  one side of it. `force = TRUE` pools anyway and warns. It takes a
+  tibble from `read_brfss()` or a design from `brfss_design()` (#6).
+* `brfss_design()` gains `harmonize`, which adds a family's generations
+  to the read without their being listed in `vars`, refuses a broken
+  span before anything is downloaded, and coalesces after missing-type
+  codes are cleared and before labels are applied. The harmonized
+  column keeps its numeric codes under `labels`.
+* The rename note from `read_brfss()` now names only the sibling
+  generations a request left out. Reading a whole family by name, which
+  is what harmonizing needs, no longer raises it.
 
 # brfssdata 0.1.1
 
