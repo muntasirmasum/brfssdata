@@ -69,16 +69,27 @@ test_that("a row that cites CDC quotes it, and a data-only row does not", {
 local_scale_catalog <- function(env = parent.frame()) {
   dir <- local_brfss_cache(2023, catalog = TRUE, env = env)
   rows <- data.frame(
-    variable = c("_BMI5", "_BMI2", "_BMI2", "_BMI2", "FRUTDAY_", "GENHLTH"),
+    variable = c(
+      "_BMI5",
+      "_BMI2",
+      "_BMI2",
+      "_BMI2",
+      "FRUTDAY_",
+      "GENHLTH",
+      "HTM",
+      "HTM"
+    ),
     label = c(
       "COMPUTED BODY MASS INDEX",
       "BODY MASS INDEX",
       "BODY MASS INDEX",
       "BODY MASS INDEX",
       "Fruit Servings per day",
-      "GENERAL HEALTH"
+      "GENERAL HEALTH",
+      "HEIGHT IN METERS",
+      "HEIGHT IN METERS"
     ),
-    year = c(2023L, 2000L, 2001L, 2002L, 2005L, 2023L),
+    year = c(2023L, 2000L, 2001L, 2002L, 2005L, 2023L, 2001L, 2002L),
     stringsAsFactors = FALSE
   )
   write_fixture_parquet(rows, file.path(dir, "brfss_variables.parquet"))
@@ -116,6 +127,27 @@ test_that("years narrows the scale rows like it narrows the labels", {
     cb <- brfss_codebook("_BMI2", years = 2001, download = FALSE)
   )
   expect_identical(cb$scale[[1]]$divisor, 10000)
+})
+
+test_that("the card says so when the years asked for hold true units", {
+  local_scale_catalog()
+  suppressMessages(
+    cb <- brfss_codebook("HTM", years = 2001, download = FALSE)
+  )
+  # HTM is meters in 2001 and hundredths of a meter in 2002.
+  expect_identical(cb$scale[[1]]$divisor, 1)
+  out <- card_text(cb)
+  expect_match(out, "Stored unscaled, in m.", fixed = TRUE)
+  expect_no_match(out, "divide by")
+})
+
+test_that("an unscaled year is listed beside the scaled ones", {
+  local_scale_catalog()
+  suppressMessages(cb <- brfss_codebook("HTM", download = FALSE))
+  expect_identical(cb$scale[[1]]$divisor, c(1, 100))
+  out <- card_text(cb)
+  expect_match(out, "2001: stored unscaled")
+  expect_match(out, "2002: divide by 100\\b")
 })
 
 test_that("the card warns when CDC's codebook states a different scale", {
