@@ -14,6 +14,7 @@ RoxygenNote: 8.0.0
 Suggests:
     curl,
     dplyr,
+    haven,
     knitr,
     rmarkdown,
     spelling,

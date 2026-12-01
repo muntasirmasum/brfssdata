@@ -24,8 +24,10 @@ A tibble of class \code{brfss_codebook} with columns \code{variable},
 \code{label} (most recent wording), \code{years} (compact range string),
 \code{values} (list-column: \code{year}, \code{code}, \code{label}, \code{complete},
 \code{missing} per row), \code{missing_codes} (list-column, the \code{missing}
-subset), \code{concept}, and \code{related} (list-column of sibling
-generations from the crosswalk).
+subset), \code{scale} (list-column: the variable's rows of
+\link{brfss_scales}, empty for a variable with no entry), \code{concept},
+and \code{related} (list-column of sibling generations from the
+crosswalk).
 }
 \description{
 One row per requested variable, joining the three metadata catalogs:
@@ -42,13 +44,15 @@ list-columns of tibbles, \code{related} a list-column of sibling
 variable names.
 }
 \details{
-The card documents codes and labels only. It carries no units, no
-scale factor, and no valid range, so a calculated variable CDC
-stores scaled (\verb{_BMI5} and \verb{_DRNKWK2} carry two implied decimals)
-looks no different here from an unscaled one, and a range format
-lists its special codes without the ordinary values around them.
-Read magnitudes against CDC's codebook for the year, whose address
-is \code{brfss_year_info()$codebook_url}.
+The card documents codes and labels, and for the calculated
+variables CDC stores with implied decimals it says what to divide
+by, year by year, from \link{brfss_scales} (a stored 2704 in \verb{_BMI5} is a
+BMI of 27.04, and \verb{_BMI2} was stored at three different scales in
+three years). It carries no valid range, so a range format lists its
+special codes without the ordinary values around them, and a
+variable with no entry in \link{brfss_scales} is not thereby certified
+unscaled. Read magnitudes against CDC's codebook for the year, whose
+address is \code{brfss_year_info()$codebook_url}.
 
 It documents codes that exist, too. A column also carries blanks,
 from skip patterns and partial interviews, which reach R as \code{NA} with
@@ -60,5 +64,5 @@ brfss_codebook("GENHLTH", years = 2023, download = FALSE)
 }
 \seealso{
 \code{\link[=brfss_vars]{brfss_vars()}}, \code{\link[=brfss_labels]{brfss_labels()}}, \code{\link[=brfss_missing_codes]{brfss_missing_codes()}},
-\code{\link[=brfss_crosswalk]{brfss_crosswalk()}}.
+\code{\link[=brfss_crosswalk]{brfss_crosswalk()}}, \link{brfss_scales}.
 }

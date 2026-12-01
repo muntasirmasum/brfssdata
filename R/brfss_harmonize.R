@@ -62,8 +62,10 @@
 #'
 #' Harmonize before labeling. Generations already converted to factors
 #' (`labels = TRUE`) each carry their own level set and are refused.
-#' The harmonized column itself is never converted; the generations'
-#' entries in [brfss_labels()] describe its codes.
+#' Generations read with `labels = "haven"` still hold their codes and
+#' are coalesced on them. Either way the harmonized column itself is
+#' never labelled; the generations' entries in [brfss_labels()]
+#' describe its codes.
 #'
 #' @param data A tibble from [read_brfss()], or a design from
 #'   [brfss_design()]. It must hold every generation its years need: a
@@ -364,6 +366,12 @@ harmonize_frame <- function(data, plan, call = rlang::caller_env()) {
       )
     }
     cols <- lapply(p$vars, function(v) data[[v]])
+    # Columns read with labels = "haven" still hold CDC's codes, so they
+    # can be coalesced, but each generation carries its own label set
+    # and one column cannot hold several. The codes are taken bare.
+    cols <- lapply(cols, function(x) {
+      if (inherits(x, "haven_labelled") && is.numeric(x)) as.numeric(x) else x
+    })
     is_factor <- vapply(cols, is.factor, logical(1))
     if (any(is_factor)) {
       cli::cli_abort(

@@ -74,6 +74,8 @@ filesystem
 flagger
 gapped
 https
+ipumsr
+labelled
 libcurl
 libname
 lifecycle

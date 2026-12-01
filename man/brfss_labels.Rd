@@ -46,7 +46,9 @@ through 6 "Residential telephone numbers"). Those keep their numeric
 codes, because a factor would merge the codes into one level, and the
 read paths say so with a \code{brfssdata_duplicate_label_note} message. For
 variables that are not \code{complete}, the catalog still documents the
-special codes (typically 77/88/99) so you can recode by hand.
+special codes (typically 77/88/99) so you can recode by hand, and
+\code{read_brfss(labels = "haven")} attaches them as value labels, which
+a labelled column can hold without disturbing the other values.
 }
 \examples{
 # download = FALSE reads the cached catalog, or the snapshot bundled

@@ -100,8 +100,10 @@ hold them; read with \code{na = TRUE} to clear them first.
 
 Harmonize before labeling. Generations already converted to factors
 (\code{labels = TRUE}) each carry their own level set and are refused.
-The harmonized column itself is never converted; the generations'
-entries in \code{\link[=brfss_labels]{brfss_labels()}} describe its codes.
+Generations read with \code{labels = "haven"} still hold their codes and
+are coalesced on them. Either way the harmonized column itself is
+never labelled; the generations' entries in \code{\link[=brfss_labels]{brfss_labels()}}
+describe its codes.
 }
 
 \examples{

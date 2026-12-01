@@ -48,7 +48,10 @@
 #'     `pool_weights`, `unsafe_weight`, and `force`. One handler on the
 #'     shared class catches them all.}
 #'   \item{`brfssdata_bad_labels_arg`}{`labels` is something other than
-#'     `TRUE`, `FALSE`, or `"both"`.}
+#'     `TRUE`, `FALSE`, `"both"`, or `"haven"`.}
+#'   \item{`brfssdata_haven_required`}{`labels = "haven"` was requested
+#'     and the haven package is not installed; raised before anything
+#'     is downloaded.}
 #'   \item{`brfssdata_bad_n_arg`}{`n` in `print.brfss_codebook()` is not
 #'     a single positive number.}
 #'   \item{`brfssdata_bad_option`}{`options(brfssdata.lonely_psu)` is
@@ -149,8 +152,8 @@
 #'   \item{`brfssdata_label_drift_warning`}{Label wording for a
 #'     variable changed meaning (not just formatting) across the
 #'     requested years, so it kept CDC's numeric codes instead of
-#'     converting to a factor; read the years separately if each
-#'     year's own wording is wanted.}
+#'     being converted to a factor or a labelled column; read the
+#'     years separately if each year's own wording is wanted.}
 #'   \item{`brfssdata_na_coverage_warning`}{`na = TRUE` recoded nothing
 #'     in a requested year, either because no value-label catalog
 #'     exists for it (years before 1998) or because the catalog covers
