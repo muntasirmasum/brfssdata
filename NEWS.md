@@ -1,10 +1,5 @@
-# brfssdata (development version)
+# brfssdata 0.2.0
 
-* A *Mapping state estimates* article draws 2023 fair-or-poor health by
-  state twice, crude and age-adjusted, on Census boundaries from
-  tigris: estimates for every reporting area from one design, the
-  checks for areas with no data or no polygon, a classed scale with an
-  explicit no-data class, and what a map of estimates hides.
 * `brfss_harmonize()` follows one measure across CDC's renames. It
   coalesces the generations of a rename family into one column named
   for the concept (`acehurt` from `ACEHURT` and `ACEHURT1`) and keeps
@@ -62,6 +57,11 @@
   `SOMALE` and `SOFEMALE`, "I don't know the answer". It is an answer
   option read to respondents, so it stays a value, while code 9,
   Refused, is cleared. The behavior is unchanged.
+* A *Mapping state estimates* article draws 2023 fair-or-poor health by
+  state twice, crude and age-adjusted, on Census boundaries from
+  tigris: estimates for every reporting area from one design, the
+  checks for areas with no data or no polygon, a classed scale with an
+  explicit no-data class, and what a map of estimates hides.
 
 # brfssdata 0.1.1
 
