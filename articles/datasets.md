@@ -262,15 +262,15 @@ nrow(smoking)
 smoking[smoking$variable %in% c(
   "SMOKE100", "SMOKENOW", "SMOKEDAY", "SMOKDAY2", "STOPSMOK", "STOPSMK2"
 ), ]
-#> # A tibble: 6 × 3
-#>   variable label                                   years    
-#>   <chr>    <chr>                                   <chr>    
-#> 1 SMOKDAY2 FREQUENCY OF DAYS NOW SMOKING           2005-2025
-#> 2 SMOKE100 SMOKED AT LEAST 100 CIGARETTES          1985-2025
-#> 3 SMOKEDAY FREQUENCY OF DAYS NOW SMOKING           1996-2004
-#> 4 SMOKENOW CURRENTLY SMOKE                         1985-1995
-#> 5 STOPSMK2 STOPPED SMOKING IN PAST 12 MONTHS       2001-2025
-#> 6 STOPSMOK QUIT SMOKING A DAY OR MORE IN PAST YEAR 1990-2000
+#> # A tibble: 6 × 4
+#>   variable label                                   years     scale
+#>   <chr>    <chr>                                   <chr>     <chr>
+#> 1 SMOKDAY2 FREQUENCY OF DAYS NOW SMOKING           2005-2025 NA   
+#> 2 SMOKE100 SMOKED AT LEAST 100 CIGARETTES          1985-2025 NA   
+#> 3 SMOKEDAY FREQUENCY OF DAYS NOW SMOKING           1996-2004 NA   
+#> 4 SMOKENOW CURRENTLY SMOKE                         1985-1995 NA   
+#> 5 STOPSMK2 STOPPED SMOKING IN PAST 12 MONTHS       2001-2025 NA   
+#> 6 STOPSMOK QUIT SMOKING A DAY OR MORE IN PAST YEAR 1990-2000 NA
 ```
 
 The pattern in those rows is typical. One anchor question survives the
@@ -292,10 +292,10 @@ a column of missing values as a real zero-prevalence result.
 ``` r
 
 brfss_vars("SMOKDAY2", years = c(2003, 2005))
-#> # A tibble: 1 × 3
-#>   variable label                         years
-#>   <chr>    <chr>                         <chr>
-#> 1 SMOKDAY2 FREQUENCY OF DAYS NOW SMOKING 2005
+#> # A tibble: 1 × 4
+#>   variable label                         years scale
+#>   <chr>    <chr>                         <chr> <chr>
+#> 1 SMOKDAY2 FREQUENCY OF DAYS NOW SMOKING 2005  NA
 ```
 
 The reply names 2005 only, so in a read spanning both years the 2003
@@ -317,9 +317,16 @@ whether a newer one exists upstream.
 
 Calculated variables keep CDC’s stored scaling. `_BMI5` and `_DRNKWK2`
 carry two implied decimal places, so a stored 2704 is a BMI of 27.04,
-and nothing in the files or catalogs records that factor, nor units or
-valid ranges. The per-year CDC codebook, linked from
-`brfss_year_info()$codebook_url`, is the source for all three.
+and nothing in the files says so. The package records the factor and the
+unit for 60 calculated variables, year by year, in `brfss_scales`, and
+reports them on
+[`brfss_codebook()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_codebook.md)
+cards and in the `scale` column of
+[`brfss_vars()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_vars.md).
+It never rescales the data. A variable the table does not list is not
+thereby unscaled, and valid ranges are recorded for none of them; for
+both, the per-year CDC codebook, linked from
+`brfss_year_info()$codebook_url`, is the source.
 
 Value labels stop at 1998, because CDC distributes no usable format
 libraries for earlier years. `na = TRUE` therefore has no catalog to

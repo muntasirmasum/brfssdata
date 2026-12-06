@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">brfssdata</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -582,15 +582,15 @@ out of a much longer result.</p>
 <span><span class="va">smoking</span><span class="op">[</span><span class="va">smoking</span><span class="op">$</span><span class="va">variable</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"SMOKE100"</span>, <span class="st">"SMOKENOW"</span>, <span class="st">"SMOKEDAY"</span>, <span class="st">"SMOKDAY2"</span>, <span class="st">"STOPSMOK"</span>, <span class="st">"STOPSMK2"</span></span>
 <span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 3</span></span></span>
-<span><span class="co">#&gt;   variable label                                   years    </span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> SMOKDAY2 FREQUENCY OF DAYS NOW SMOKING           2005-2025</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> SMOKE100 SMOKED AT LEAST 100 CIGARETTES          1985-2025</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> SMOKEDAY FREQUENCY OF DAYS NOW SMOKING           1996-2004</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> SMOKENOW CURRENTLY SMOKE                         1985-1995</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> STOPSMK2 STOPPED SMOKING IN PAST 12 MONTHS       2001-2025</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> STOPSMOK QUIT SMOKING A DAY OR MORE IN PAST YEAR 1990-2000</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 4</span></span></span>
+<span><span class="co">#&gt;   variable label                                   years     scale</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> SMOKDAY2 FREQUENCY OF DAYS NOW SMOKING           2005-2025 <span style="color: #BB0000;">NA</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> SMOKE100 SMOKED AT LEAST 100 CIGARETTES          1985-2025 <span style="color: #BB0000;">NA</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> SMOKEDAY FREQUENCY OF DAYS NOW SMOKING           1996-2004 <span style="color: #BB0000;">NA</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> SMOKENOW CURRENTLY SMOKE                         1985-1995 <span style="color: #BB0000;">NA</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> STOPSMK2 STOPPED SMOKING IN PAST 12 MONTHS       2001-2025 <span style="color: #BB0000;">NA</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> STOPSMOK QUIT SMOKING A DAY OR MORE IN PAST YEAR 1990-2000 <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
 <p>The pattern in those rows is typical. One anchor question survives
 the whole series, <code>SMOKE100</code> running from 1985 to 2025, while
 the question next to it is renamed as its wording is revised, so current
@@ -608,10 +608,10 @@ requested before treating a column of missing values as a real
 zero-prevalence result.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/brfss_vars.html">brfss_vars</a></span><span class="op">(</span><span class="st">"SMOKDAY2"</span>, years <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2003</span>, <span class="fl">2005</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 3</span></span></span>
-<span><span class="co">#&gt;   variable label                         years</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> SMOKDAY2 FREQUENCY OF DAYS NOW SMOKING 2005</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
+<span><span class="co">#&gt;   variable label                         years scale</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> SMOKDAY2 FREQUENCY OF DAYS NOW SMOKING 2005  <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
 <p>The reply names 2005 only, so in a read spanning both years the 2003
 rows would come back all <code>NA</code> for that column.</p>
 </div>
@@ -629,10 +629,14 @@ replaces a year’s file, the provenance identifies the copy this
 collection was built from, not whether a newer one exists upstream.</p>
 <p>Calculated variables keep CDC’s stored scaling. <code>_BMI5</code>
 and <code>_DRNKWK2</code> carry two implied decimal places, so a stored
-2704 is a BMI of 27.04, and nothing in the files or catalogs records
-that factor, nor units or valid ranges. The per-year CDC codebook,
-linked from <code>brfss_year_info()$codebook_url</code>, is the source
-for all three.</p>
+2704 is a BMI of 27.04, and nothing in the files says so. The package
+records the factor and the unit for 60 calculated variables, year by
+year, in <code>brfss_scales</code>, and reports them on
+<code><a href="../reference/brfss_codebook.html">brfss_codebook()</a></code> cards and in the <code>scale</code> column
+of <code><a href="../reference/brfss_vars.html">brfss_vars()</a></code>. It never rescales the data. A variable the
+table does not list is not thereby unscaled, and valid ranges are
+recorded for none of them; for both, the per-year CDC codebook, linked
+from <code>brfss_year_info()$codebook_url</code>, is the source.</p>
 <p>Value labels stop at 1998, because CDC distributes no usable format
 libraries for earlier years. <code>na = TRUE</code> therefore has no
 catalog to consult before 1998 and warns rather than guessing; special

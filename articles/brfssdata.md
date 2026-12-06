@@ -265,19 +265,19 @@ names and their labels, and reports the years each match appears in.
 ``` r
 
 brfss_vars("smok")
-#> # A tibble: 96 × 3
-#>    variable label                                    years    
-#>    <chr>    <chr>                                    <chr>    
-#>  1 ALLOWADS PLACEMENT OF BILLBOARD ADS ABOUT SMOKING 1998     
-#>  2 ATKNSMOK START SMOKING AFTER ATTK?                2002     
-#>  3 ATKSMOK  SMOKE MORE AFTER ATTK?                   2002     
-#>  4 BEGSMOKE AGE STARTED SMOKING REGULARLY            1991-1992
-#>  5 BIDINOW  NOW SMOKE INDIAN CIGARETTES              2001-2003
-#>  6 BIDISMK  EVER SMOKED INDIAN CIGARETTE             2001-2003
-#>  7 CANCER   THINK SMOKELESS USE CAUSE MOUTH CANCER   1986     
-#>  8 CIGAR    EVER SMOKED A CIGAR                      1998     
-#>  9 CIGAR2   EVER SMOKED CIGAR                        2001-2003
-#> 10 CIGARNOW CURRENTLY SMOKE CIGARS                   2001-2003
+#> # A tibble: 96 × 4
+#>    variable label                                    years     scale
+#>    <chr>    <chr>                                    <chr>     <chr>
+#>  1 ALLOWADS PLACEMENT OF BILLBOARD ADS ABOUT SMOKING 1998      NA   
+#>  2 ATKNSMOK START SMOKING AFTER ATTK?                2002      NA   
+#>  3 ATKSMOK  SMOKE MORE AFTER ATTK?                   2002      NA   
+#>  4 BEGSMOKE AGE STARTED SMOKING REGULARLY            1991-1992 NA   
+#>  5 BIDINOW  NOW SMOKE INDIAN CIGARETTES              2001-2003 NA   
+#>  6 BIDISMK  EVER SMOKED INDIAN CIGARETTE             2001-2003 NA   
+#>  7 CANCER   THINK SMOKELESS USE CAUSE MOUTH CANCER   1986      NA   
+#>  8 CIGAR    EVER SMOKED A CIGAR                      1998      NA   
+#>  9 CIGAR2   EVER SMOKED CIGAR                        2001-2003 NA   
+#> 10 CIGARNOW CURRENTLY SMOKE CIGARS                   2001-2003 NA   
 #> # ℹ 86 more rows
 ```
 
@@ -308,12 +308,12 @@ plainly.
 ``` r
 
 brfss_vars("binge", years = 2021:2023)
-#> # A tibble: 3 × 3
-#>   variable label                              years    
-#>   <chr>    <chr>                              <chr>    
-#> 1 DRNK3GE5 BINGE DRINKING                     2021-2023
-#> 2 _RFBING5 BINGE DRINKING CALCULATED VARIABLE 2021     
-#> 3 _RFBING6 BINGE DRINKING CALCULATED VARIABLE 2022-2023
+#> # A tibble: 3 × 4
+#>   variable label                              years     scale
+#>   <chr>    <chr>                              <chr>     <chr>
+#> 1 DRNK3GE5 BINGE DRINKING                     2021-2023 NA   
+#> 2 _RFBING5 BINGE DRINKING CALCULATED VARIABLE 2021      NA   
+#> 3 _RFBING6 BINGE DRINKING CALCULATED VARIABLE 2022-2023 NA
 ```
 
 `_RFBING5` and `_RFBING6` share a label and cover 2021 and then 2022 to
@@ -692,7 +692,7 @@ citation("brfssdata")
 #>   Masum M (2026). _brfssdata: Access CDC Behavioral Risk Factor
 #>   Surveillance System Data_. doi:10.32614/CRAN.package.brfssdata
 #>   <https://doi.org/10.32614/CRAN.package.brfssdata>. R package version
-#>   0.1.1.9000, <https://muntasirmasum.github.io/brfssdata/>.
+#>   0.2.0, <https://muntasirmasum.github.io/brfssdata/>.
 #> 
 #>   Centers for Disease Control and Prevention (CDC). Behavioral Risk
 #>   Factor Surveillance System Survey Data. Atlanta, Georgia: U.S.

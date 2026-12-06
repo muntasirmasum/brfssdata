@@ -22,8 +22,12 @@ phrases, as do the bare "N/A" and "N/A,REF" placeholders from the same
 years. A short audited allowlist covers CDC's "component question"
 wordings on the `RACE2` family. Substantive answers that merely contain
 one of the words, such as "Doctor refused when asked" or a bare "Missing
-Fruit Responses" exclusion flag, never match. Code 88/888 ("None") is an
-answer of zero, not missing, and is never matched; recode it to 0
+Fruit Responses" exclusion flag, never match. Neither does an answer
+option that is itself worded as not knowing: code 7 on `SOMALE` and
+`SOFEMALE`, "I don't know the answer", is read to respondents as one of
+the choices and stays a value, while code 9, Refused, is cleared. Recode
+it yourself if your analysis treats it as missing. Code 88/888 ("None")
+is an answer of zero, not missing, and is never matched; recode it to 0
 yourself before averaging a count variable such as `PHYSHLTH`.
 
 ## Usage

@@ -20,12 +20,12 @@ library(dplyr)
 library(srvyr)
 
 brfss_vars("state fips|metropolitan status", years = 2023)
-#> # A tibble: 3 × 3
-#>   variable label                    years
-#>   <chr>    <chr>                    <chr>
-#> 1 MSCODE   METROPOLITAN STATUS CODE 2023 
-#> 2 _METSTAT METROPOLITAN STATUS      2023 
-#> 3 _STATE   STATE FIPS CODE          2023
+#> # A tibble: 3 × 4
+#>   variable label                    years scale
+#>   <chr>    <chr>                    <chr> <chr>
+#> 1 MSCODE   METROPOLITAN STATUS CODE 2023  NA   
+#> 2 _METSTAT METROPOLITAN STATUS      2023  NA   
+#> 3 _STATE   STATE FIPS CODE          2023  NA
 ```
 
 ## Building the state lookup from the package
@@ -363,8 +363,8 @@ years.
 ``` r
 
 brfss_vars("county|census tract|zip", years = 2023)
-#> # A tibble: 0 × 3
-#> # ℹ 3 variables: variable <chr>, label <chr>, years <chr>
+#> # A tibble: 0 × 4
+#> # ℹ 4 variables: variable <chr>, label <chr>, years <chr>, scale <chr>
 ```
 
 Dropping the year restriction lays out that history in full.
@@ -372,14 +372,14 @@ Dropping the year restriction lays out that history in full.
 ``` r
 
 brfss_vars("county|census tract|zip")
-#> # A tibble: 5 × 3
-#>   variable label                        years    
-#>   <chr>    <chr>                        <chr>    
-#> 1 CPCOUNTY CELL PHONE PILOT COUNTY NAME 2009-2010
-#> 2 CTYCODE  COUNTY CODE                  1988-2010
-#> 3 CTYCODE1 COUNTY CODE                  2011-2012
-#> 4 ZIPCODE  ZIPCODE OF RESIDENCE         2007     
-#> 5 _IMPCTY  IMPUTED COUNTY               2007
+#> # A tibble: 5 × 4
+#>   variable label                        years     scale
+#>   <chr>    <chr>                        <chr>     <chr>
+#> 1 CPCOUNTY CELL PHONE PILOT COUNTY NAME 2009-2010 NA   
+#> 2 CTYCODE  COUNTY CODE                  1988-2010 NA   
+#> 3 CTYCODE1 COUNTY CODE                  2011-2012 NA   
+#> 4 ZIPCODE  ZIPCODE OF RESIDENCE         2007      NA   
+#> 5 _IMPCTY  IMPUTED COUNTY               2007      NA
 ```
 
 A county code runs through 2012 and a ZIP code appears in 2007, so the

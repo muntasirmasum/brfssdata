@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">brfssdata</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -304,23 +304,24 @@ extension, so a random temporary file name fails outright:</p>
 problem. Every one of the 2,134 variables in CDC’s catalog is 8
 characters or fewer, <code>_IMPRACE</code> sitting exactly at the limit,
 so a straight CDC extract comes through version 5 unchanged. Derived
-variables do not, and the truncation is silent:</p>
+variables do not, and haven 2.6.0 and later refuse to write them:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">derived</span> <span class="op">&lt;-</span> <span class="va">extract</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>fairpoor_health <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">GENHLTH</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">4</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">v5</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".xpt"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_xpt.html" class="external-link">write_xpt</a></span><span class="op">(</span><span class="va">derived</span>, <span class="va">v5</span>, version <span class="op">=</span> <span class="fl">5</span>, name <span class="op">=</span> <span class="st">"brfss23"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_xpt.html" class="external-link">read_xpt</a></span><span class="op">(</span><span class="va">v5</span>, n_max <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "GENHLTH"  "SEXVAR"   "_AGE_G"   "_IMPRACE" "_LLCPWT"  "_STSTR"   "_PSU"    </span></span>
-<span><span class="co">#&gt; [8] "year"     "fairpoor"</span></span></code></pre></div>
-<p><code>fairpoor_health</code> arrives as <code>fairpoor</code>, with
-no warning, and two derived names sharing their first 8 characters would
-collide the same way. Choose by what the recipient will run: version 8
-if they can call <code>%XPT2LOC</code>, version 5 if they will point the
-XPORT engine at the file, and in that second case rename your derived
-variables to 8 characters yourself so you pick the abbreviations instead
-of inheriting them.</p>
+<span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_xpt.html" class="external-link">write_xpt</a></span><span class="op">(</span><span class="va">derived</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".xpt"</span><span class="op">)</span>, version <span class="op">=</span> <span class="fl">5</span>, name <span class="op">=</span> <span class="st">"brfss23"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `write_xpt()`:</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Variable names must be 8 bytes or fewer for SAS transport format</span></span>
+<span><span class="co">#&gt;   version 5.</span></span>
+<span><span class="co">#&gt; <span style="color: #BB0000;">✖</span> Problems: `fairpoor_health`</span></span></code></pre></div>
+<p>Earlier versions of haven wrote the file anyway and cut each long
+name to its first 8 characters without a warning:
+<code>fairpoor_health</code> arrived as <code>fairpoor</code>, and two
+derived names sharing their first 8 characters would have collided.
+Choose by what the recipient will run: version 8 if they can call
+<code>%XPT2LOC</code>, version 5 if they will point the XPORT engine at
+the file, and in that second case rename your derived variables to 8
+characters yourself, so you pick the abbreviations.</p>
 <p>Transport files carry the numeric codes, not the meanings. Ship the
 relevant slice of the value-label catalog next to the data so the
 recipient has a codebook:</p>
@@ -368,7 +369,7 @@ succeeds and the trouble surfaces later, in Stata. Rename first:</p>
 <span><span class="va">dta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".dta"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://haven.tidyverse.org/reference/read_dta.html" class="external-link">write_dta</a></span><span class="op">(</span><span class="va">for_stata</span>, <span class="va">dta</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/file.info.html" class="external-link">file.size</a></span><span class="op">(</span><span class="va">dta</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 305675</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 105675</span></span></code></pre></div>
 <p>Prefixing is safer than deleting the underscore outright. CDC’s
 catalog contains both <code>_RACE</code> and <code>RACE</code>, and both
 <code>_SEX</code> and <code>SEX</code>, among other pairs, so stripping

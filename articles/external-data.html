@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">brfssdata</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -104,12 +104,12 @@ finer.</p>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://gdfe.co/srvyr/" class="external-link">srvyr</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/brfss_vars.html">brfss_vars</a></span><span class="op">(</span><span class="st">"state fips|metropolitan status"</span>, years <span class="op">=</span> <span class="fl">2023</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 3</span></span></span>
-<span><span class="co">#&gt;   variable label                    years</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> MSCODE   METROPOLITAN STATUS CODE 2023 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> _METSTAT METROPOLITAN STATUS      2023 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> _STATE   STATE FIPS CODE          2023</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 4</span></span></span>
+<span><span class="co">#&gt;   variable label                    years scale</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> MSCODE   METROPOLITAN STATUS CODE 2023  <span style="color: #BB0000;">NA</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> _METSTAT METROPOLITAN STATUS      2023  <span style="color: #BB0000;">NA</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> _STATE   STATE FIPS CODE          2023  <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
 <div class="section level2">
 <h2 id="building-the-state-lookup-from-the-package">Building the state lookup from the package<a class="anchor" aria-label="anchor" href="#building-the-state-lookup-from-the-package"></a>
 </h2>
@@ -393,19 +393,19 @@ empty-result message points at where the identifiers went: earlier
 years.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/brfss_vars.html">brfss_vars</a></span><span class="op">(</span><span class="st">"county|census tract|zip"</span>, years <span class="op">=</span> <span class="fl">2023</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 0 × 3</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 3 variables: variable &lt;chr&gt;, label &lt;chr&gt;, years &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 0 × 4</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 4 variables: variable &lt;chr&gt;, label &lt;chr&gt;, years &lt;chr&gt;, scale &lt;chr&gt;</span></span></span></code></pre></div>
 <p>Dropping the year restriction lays out that history in full.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/brfss_vars.html">brfss_vars</a></span><span class="op">(</span><span class="st">"county|census tract|zip"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 3</span></span></span>
-<span><span class="co">#&gt;   variable label                        years    </span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> CPCOUNTY CELL PHONE PILOT COUNTY NAME 2009-2010</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> CTYCODE  COUNTY CODE                  1988-2010</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> CTYCODE1 COUNTY CODE                  2011-2012</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> ZIPCODE  ZIPCODE OF RESIDENCE         2007     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> _IMPCTY  IMPUTED COUNTY               2007</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 4</span></span></span>
+<span><span class="co">#&gt;   variable label                        years     scale</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> CPCOUNTY CELL PHONE PILOT COUNTY NAME 2009-2010 <span style="color: #BB0000;">NA</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> CTYCODE  COUNTY CODE                  1988-2010 <span style="color: #BB0000;">NA</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> CTYCODE1 COUNTY CODE                  2011-2012 <span style="color: #BB0000;">NA</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> ZIPCODE  ZIPCODE OF RESIDENCE         2007      <span style="color: #BB0000;">NA</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> _IMPCTY  IMPUTED COUNTY               2007      <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
 <p>A county code runs through 2012 and a ZIP code appears in 2007, so
 the older files do support a finer merge, though nothing after 2012
 does. Sub-state estimates for recent years come from CDC’s separate

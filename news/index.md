@@ -1,12 +1,7 @@
 # Changelog
 
-## brfssdata (development version)
+## brfssdata 0.2.0
 
-- A *Mapping state estimates* article draws 2023 fair-or-poor health by
-  state twice, crude and age-adjusted, on Census boundaries from tigris:
-  estimates for every reporting area from one design, the checks for
-  areas with no data or no polygon, a classed scale with an explicit
-  no-data class, and what a map of estimates hides.
 - [`brfss_harmonize()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_harmonize.md)
   follows one measure across CDC’s renames. It coalesces the generations
   of a rename family into one column named for the concept (`acehurt`
@@ -66,6 +61,23 @@
 - [`brfss_codebook()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_codebook.md)
   cards report the stored scale from `brfss_scales`, year by year where
   a name’s scale moved, and gain a `scale` list-column.
+- [`brfss_vars()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_vars.md)
+  gains a `scale` column that says how each calculated variable is
+  stored, in the words the cards use: `"divide by 100, kg/m^2"` for
+  `_BMI5`, every scale with its years where a name’s scale moved, and
+  `NA` for a variable with no entry in `brfss_scales`. With `years`, it
+  describes those years only. Valid ranges are still not recorded; CDC’s
+  codebook for the year remains the source for them.
+- [`?brfss_missing_codes`](https://muntasirmasum.github.io/brfssdata/reference/brfss_missing_codes.md)
+  now says what `na = TRUE` does with code 7 on `SOMALE` and `SOFEMALE`,
+  “I don’t know the answer”. It is an answer option read to respondents,
+  so it stays a value, while code 9, Refused, is cleared. The behavior
+  is unchanged.
+- A *Mapping state estimates* article draws 2023 fair-or-poor health by
+  state twice, crude and age-adjusted, on Census boundaries from tigris:
+  estimates for every reporting area from one design, the checks for
+  areas with no data or no polygon, a classed scale with an explicit
+  no-data class, and what a map of estimates hides.
 
 ## brfssdata 0.1.1
 

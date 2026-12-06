@@ -39,7 +39,7 @@ other years."><meta property="og:image" content="https://muntasirmasum.github.io
 
     <a class="navbar-brand me-2" href="../index.html">brfssdata</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -138,11 +138,19 @@ missing catalog raises an error instead of being downloaded.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble with one row per variable: <code>variable</code>, <code>label</code> (the
 most recent non-missing label, since label text can drift across
-years), and <code>years</code> (a compact summary of the years the variable
-appears in, e.g. <code>"2011-2013, 2020"</code>). Searches that match nothing
-return a zero-row tibble and say so with a
-<code>brfssdata_empty_result</code> message carrying the suggestions
-described above.</p>
+years), <code>years</code> (a compact summary of the years the variable
+appears in, e.g. <code>"2011-2013, 2020"</code>), and <code>scale</code> (how CDC stores
+a calculated variable, from <a href="brfss_scales.html">brfss_scales</a>: <code>"divide by 100, kg/m^2"</code> for <code>_BMI5</code>, each scale with its years where a name's
+scale moved, restricted to <code>years</code> when that is given, and <code>NA</code>
+for a variable with no entry, which is not thereby certified
+unscaled). Searches that match nothing return a zero-row tibble and
+say so with a <code>brfssdata_empty_result</code> message carrying the
+suggestions described above.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="brfss_codebook.html">brfss_codebook()</a></code> for everything known about one variable;
+<a href="brfss_scales.html">brfss_scales</a> for the scale table itself.</p></div>
     </div>
 
     <div class="section level2">
@@ -150,20 +158,35 @@ described above.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># download = FALSE reads the cached catalog, or the snapshot bundled</span></span></span>
 <span class="r-in"><span><span class="co"># with the package, so this runs offline.</span></span></span>
 <span class="r-in"><span><span class="fu">brfss_vars</span><span class="op">(</span><span class="st">"smok"</span>, download <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 96 × 3</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    variable label                                    years    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> ALLOWADS PLACEMENT OF BILLBOARD ADS ABOUT SMOKING 1998     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> ATKNSMOK START SMOKING AFTER ATTK?                2002     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> ATKSMOK  SMOKE MORE AFTER ATTK?                   2002     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> BEGSMOKE AGE STARTED SMOKING REGULARLY            1991-1992</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> BIDINOW  NOW SMOKE INDIAN CIGARETTES              2001-2003</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> BIDISMK  EVER SMOKED INDIAN CIGARETTE             2001-2003</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> CANCER   THINK SMOKELESS USE CAUSE MOUTH CANCER   1986     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> CIGAR    EVER SMOKED A CIGAR                      1998     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> CIGAR2   EVER SMOKED CIGAR                        2001-2003</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> CIGARNOW CURRENTLY SMOKE CIGARS                   2001-2003</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 96 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    variable label                                    years     scale</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> ALLOWADS PLACEMENT OF BILLBOARD ADS ABOUT SMOKING 1998      <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> ATKNSMOK START SMOKING AFTER ATTK?                2002      <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> ATKSMOK  SMOKE MORE AFTER ATTK?                   2002      <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> BEGSMOKE AGE STARTED SMOKING REGULARLY            1991-1992 <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> BIDINOW  NOW SMOKE INDIAN CIGARETTES              2001-2003 <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> BIDISMK  EVER SMOKED INDIAN CIGARETTE             2001-2003 <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> CANCER   THINK SMOKELESS USE CAUSE MOUTH CANCER   1986      <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> CIGAR    EVER SMOKED A CIGAR                      1998      <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> CIGAR2   EVER SMOKED CIGAR                        2001-2003 <span style="color: #BB0000;">NA</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> CIGARNOW CURRENTLY SMOKE CIGARS                   2001-2003 <span style="color: #BB0000;">NA</span>   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 86 more rows</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Calculated variables say how CDC stores them.</span></span></span>
+<span class="r-in"><span><span class="fu">brfss_vars</span><span class="op">(</span><span class="st">"^_BMI"</span>, download <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 9 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   variable label                                   years     scale              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> _BMI     BODY MASS INDEX                         1987-1999 divide by 10, kg/m…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> _BMI2    Body Mass Index.                        2000-2002 2000: divide by 10…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> _BMI2CAT Body Mass Index- three levels category. 2000-2002 <span style="color: #BB0000;">NA</span>                 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> _BMI3    BODY MASS INDEX.                        2003      divide by 100, kg/…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> _BMI3CAT BODY MASS INDEX- THREE LEVELS CATEGORY. 2003      <span style="color: #BB0000;">NA</span>                 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> _BMI4    COMPUTED BODY MASS INDEX                2004-2010 divide by 100, kg/…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span> _BMI4CAT COMPUTED BODY MASS INDEX CATEGORIES     2004-2010 <span style="color: #BB0000;">NA</span>                 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">8</span> _BMI5    COMPUTED BODY MASS INDEX                2011-2025 divide by 100, kg/…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">9</span> _BMI5CAT COMPUTED BODY MASS INDEX CATEGORIES     2011-2025 <span style="color: #BB0000;">NA</span>                 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -18,9 +18,13 @@ same years. A short audited allowlist covers CDC's
 &quot;component question&quot; wordings on the RACE2 family. Substantive
 answers that merely contain one of the words, such as &quot;Doctor refused
 when asked&quot; or a bare &quot;Missing Fruit Responses&quot; exclusion flag, never
-match. Code 88/888 (&quot;None&quot;) is an answer of zero, not missing, and is
-never matched; recode it to 0 yourself before averaging a count
-variable such as PHYSHLTH."><meta property="og:description" content="Returns the rows of the value-label catalog whose label marks a
+match. Neither does an answer option that is itself worded as not
+knowing: code 7 on SOMALE and SOFEMALE, &quot;I don't know the
+answer&quot;, is read to respondents as one of the choices and stays a
+value, while code 9, Refused, is cleared. Recode it yourself if your
+analysis treats it as missing. Code 88/888 (&quot;None&quot;) is an answer of
+zero, not missing, and is never matched; recode it to 0 yourself
+before averaging a count variable such as PHYSHLTH."><meta property="og:description" content="Returns the rows of the value-label catalog whose label marks a
 missing-type answer: don't know / not sure, refused, or a
 not-asked/missing placeholder. These are exactly the codes that
 na = TRUE in read_brfss() and brfss_design() sets to NA, so
@@ -39,9 +43,13 @@ same years. A short audited allowlist covers CDC's
 &quot;component question&quot; wordings on the RACE2 family. Substantive
 answers that merely contain one of the words, such as &quot;Doctor refused
 when asked&quot; or a bare &quot;Missing Fruit Responses&quot; exclusion flag, never
-match. Code 88/888 (&quot;None&quot;) is an answer of zero, not missing, and is
-never matched; recode it to 0 yourself before averaging a count
-variable such as PHYSHLTH."><meta property="og:image" content="https://muntasirmasum.github.io/brfssdata/logo.svg"></head><body>
+match. Neither does an answer option that is itself worded as not
+knowing: code 7 on SOMALE and SOFEMALE, &quot;I don't know the
+answer&quot;, is read to respondents as one of the choices and stays a
+value, while code 9, Refused, is cleared. Recode it yourself if your
+analysis treats it as missing. Code 88/888 (&quot;None&quot;) is an answer of
+zero, not missing, and is never matched; recode it to 0 yourself
+before averaging a count variable such as PHYSHLTH."><meta property="og:image" content="https://muntasirmasum.github.io/brfssdata/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -49,7 +57,7 @@ variable such as PHYSHLTH."><meta property="og:image" content="https://muntasirm
 
     <a class="navbar-brand me-2" href="../index.html">brfssdata</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -112,9 +120,13 @@ same years. A short audited allowlist covers CDC's
 "component question" wordings on the <code>RACE2</code> family. Substantive
 answers that merely contain one of the words, such as "Doctor refused
 when asked" or a bare "Missing Fruit Responses" exclusion flag, never
-match. Code 88/888 ("None") is an answer of zero, not missing, and is
-never matched; recode it to 0 yourself before averaging a count
-variable such as <code>PHYSHLTH</code>.</p>
+match. Neither does an answer option that is itself worded as not
+knowing: code 7 on <code>SOMALE</code> and <code>SOFEMALE</code>, "I don't know the
+answer", is read to respondents as one of the choices and stays a
+value, while code 9, Refused, is cleared. Recode it yourself if your
+analysis treats it as missing. Code 88/888 ("None") is an answer of
+zero, not missing, and is never matched; recode it to 0 yourself
+before averaging a count variable such as <code>PHYSHLTH</code>.</p>
     </div>
 
     <div class="section level2">

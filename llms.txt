@@ -89,6 +89,9 @@ dat <- read_brfss(2019:2023, vars = c("GENHLTH", "PHYSHLTH", "_LLCPWT"))
 # The same, with safe categoricals converted to labeled factors
 dat <- read_brfss(2023, vars = c("GENHLTH", "SEXVAR"), labels = TRUE)
 
+# Or CDC's codes with the labels attached, for Stata, SPSS, or labelled
+dat <- read_brfss(2023, vars = c("GENHLTH", "PHYSHLTH"), labels = "haven")
+
 # One state's rows only, filtered inside the query
 dat <- read_brfss(2023, vars = "GENHLTH", states = "TX")
 
@@ -101,6 +104,10 @@ brfss_codebook("GENHLTH", years = 2023)
 # CDC renames variables across years; find the whole family
 brfss_crosswalk("_DRNKWK1")
 
+# Pool one measure across a rename; refused if its definition changed
+dat <- read_brfss(c(2012, 2019), vars = c("ACEHURT", "ACEHURT1"))
+dat <- brfss_harmonize(dat, "acehurt")
+
 # A survey-design object with era-correct weights, ready for srvyr.
 # Codes CDC uses for "don't know" and "refused" are NA by default here,
 # so the proportions cover substantive answers; see ?brfss_missing_codes.
@@ -111,6 +118,10 @@ brfss_design(2023, vars = "GENHLTH") |>
 
 # Where does a variable appear across years?
 brfss_vars("smok")
+
+# How CDC stores its calculated variables (a stored 2704 in _BMI5 is
+# 27.04): the scale table, also shown by brfss_vars() and the cards
+brfss_scales
 ```
 
 Downloads are verified against published checksums and cached under

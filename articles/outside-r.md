@@ -260,27 +260,28 @@ write_xpt(extract, tempfile(fileext = ".xpt"), version = 5)
 Pass `name` to fix that. Variable names are the subtler problem. Every
 one of the 2,134 variables in CDC’s catalog is 8 characters or fewer,
 `_IMPRACE` sitting exactly at the limit, so a straight CDC extract comes
-through version 5 unchanged. Derived variables do not, and the
-truncation is silent:
+through version 5 unchanged. Derived variables do not, and haven 2.6.0
+and later refuse to write them:
 
 ``` r
 
 derived <- extract |>
   mutate(fairpoor_health = as.integer(GENHLTH %in% 4:5))
 
-v5 <- tempfile(fileext = ".xpt")
-write_xpt(derived, v5, version = 5, name = "brfss23")
-names(read_xpt(v5, n_max = 1))
-#> [1] "GENHLTH"  "SEXVAR"   "_AGE_G"   "_IMPRACE" "_LLCPWT"  "_STSTR"   "_PSU"    
-#> [8] "year"     "fairpoor"
+write_xpt(derived, tempfile(fileext = ".xpt"), version = 5, name = "brfss23")
+#> Error in `write_xpt()`:
+#> ! Variable names must be 8 bytes or fewer for SAS transport format
+#>   version 5.
+#> ✖ Problems: `fairpoor_health`
 ```
 
-`fairpoor_health` arrives as `fairpoor`, with no warning, and two
-derived names sharing their first 8 characters would collide the same
-way. Choose by what the recipient will run: version 8 if they can call
-`%XPT2LOC`, version 5 if they will point the XPORT engine at the file,
-and in that second case rename your derived variables to 8 characters
-yourself so you pick the abbreviations instead of inheriting them.
+Earlier versions of haven wrote the file anyway and cut each long name
+to its first 8 characters without a warning: `fairpoor_health` arrived
+as `fairpoor`, and two derived names sharing their first 8 characters
+would have collided. Choose by what the recipient will run: version 8 if
+they can call `%XPT2LOC`, version 5 if they will point the XPORT engine
+at the file, and in that second case rename your derived variables to 8
+characters yourself, so you pick the abbreviations.
 
 Transport files carry the numeric codes, not the meanings. Ship the
 relevant slice of the value-label catalog next to the data so the
@@ -333,7 +334,7 @@ names(for_stata)
 dta <- tempfile(fileext = ".dta")
 write_dta(for_stata, dta)
 file.size(dta)
-#> [1] 305675
+#> [1] 105675
 ```
 
 Prefixing is safer than deleting the underscore outright. CDC’s catalog

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">brfssdata</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,9 +50,8 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="brfssdata-development-version">brfssdata (development version)<a class="anchor" aria-label="anchor" href="#brfssdata-development-version"></a></h2>
-<ul><li>A <em>Mapping state estimates</em> article draws 2023 fair-or-poor health by state twice, crude and age-adjusted, on Census boundaries from tigris: estimates for every reporting area from one design, the checks for areas with no data or no polygon, a classed scale with an explicit no-data class, and what a map of estimates hides.</li>
-<li>
+<h2 class="pkg-version" data-toc-text="0.2.0" id="brfssdata-020">brfssdata 0.2.0<a class="anchor" aria-label="anchor" href="#brfssdata-020"></a></h2>
+<ul><li>
 <code><a href="../reference/brfss_harmonize.html">brfss_harmonize()</a></code> follows one measure across CDC’s renames. It coalesces the generations of a rename family into one column named for the concept (<code>acehurt</code> from <code>ACEHURT</code> and <code>ACEHURT1</code>) and keeps the originals. Before it does, it reads the crosswalk’s <code>comparable</code> verdicts for the years in the data, link by link, and refuses a span that crosses a changed or unreviewed definition, naming the link and quoting the crosswalk’s note (<code>brfssdata_comparability_error</code>). A family with a break in its history still pools when the years stay on one side of it. <code>force = TRUE</code> pools anyway and warns. It takes a tibble from <code><a href="../reference/read_brfss.html">read_brfss()</a></code> or a design from <code><a href="../reference/brfss_design.html">brfss_design()</a></code> (<a href="https://github.com/muntasirmasum/brfssdata/issues/6" class="external-link">#6</a>).</li>
 <li>
 <code><a href="../reference/brfss_design.html">brfss_design()</a></code> gains <code>harmonize</code>, which adds a family’s generations to the read without their being listed in <code>vars</code>, refuses a broken span before anything is downloaded, and coalesces after missing-type codes are cleared and before labels are applied. The harmonized column keeps its numeric codes under <code>labels</code>.</li>
@@ -63,6 +62,11 @@
 <code>brfss_scales</code> is a new bundled table of how CDC stores its calculated variables: the divisor for each variable and year, with the unit, for 60 variables and 284 variable-years from 1987 to 2025. CDC stores these as whole numbers with implied decimals (a stored 2704 in <code>_BMI5</code> is 27.04), and the scale does not follow the name: <code>_BMI2</code> is stored times 10 in 2000, times 10,000 in 2001, and times 100 in 2002; <code>HTM</code> and <code>WTKG</code> are true meters and kilograms in 2001 and hundredths from 2002; <code>_PACKDAY</code> is true packs in 2022 and hundredths in 2024. Each divisor was found by recomputing the variable from the raw answers in the same year’s file, and CDC’s own wording is quoted beside it. Where the two disagree the table follows the file and says so: CDC’s 2005 codebook gives the 2002 to 2009 fruit and vegetable servings two implied decimals, and the files hold one. The package still never rescales (<a href="https://github.com/muntasirmasum/brfssdata/issues/11" class="external-link">#11</a>).</li>
 <li>
 <code><a href="../reference/brfss_codebook.html">brfss_codebook()</a></code> cards report the stored scale from <code>brfss_scales</code>, year by year where a name’s scale moved, and gain a <code>scale</code> list-column.</li>
+<li>
+<code><a href="../reference/brfss_vars.html">brfss_vars()</a></code> gains a <code>scale</code> column that says how each calculated variable is stored, in the words the cards use: <code>"divide by 100, kg/m^2"</code> for <code>_BMI5</code>, every scale with its years where a name’s scale moved, and <code>NA</code> for a variable with no entry in <code>brfss_scales</code>. With <code>years</code>, it describes those years only. Valid ranges are still not recorded; CDC’s codebook for the year remains the source for them.</li>
+<li>
+<code><a href="../reference/brfss_missing_codes.html">?brfss_missing_codes</a></code> now says what <code>na = TRUE</code> does with code 7 on <code>SOMALE</code> and <code>SOFEMALE</code>, “I don’t know the answer”. It is an answer option read to respondents, so it stays a value, while code 9, Refused, is cleared. The behavior is unchanged.</li>
+<li>A <em>Mapping state estimates</em> article draws 2023 fair-or-poor health by state twice, crude and age-adjusted, on Census boundaries from tigris: estimates for every reporting area from one design, the checks for areas with no data or no polygon, a classed scale with an explicit no-data class, and what a map of estimates hides.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.1" id="brfssdata-011">brfssdata 0.1.1<a class="anchor" aria-label="anchor" href="#brfssdata-011"></a></h2><p class="text-muted">CRAN release: 2026-10-18</p>

@@ -342,7 +342,12 @@ ggplot(map_long) +
   facet_wrap(vars(measure)) +
   scale_fill_manual(values = fills, drop = FALSE, name = NULL) +
   theme_void(base_size = 12) +
-  theme(legend.position = "bottom")
+  theme(
+    legend.position = "bottom",
+    # theme_void() gives the panel titles no margin, which clips "g"
+    # and "j" in "Age-adjusted".
+    strip.text = element_text(margin = margin(b = 4))
+  )
 ```
 
 ![Two maps of the United States side by side, the left showing crude and

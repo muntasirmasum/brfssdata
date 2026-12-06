@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="index.html">brfssdata</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -134,6 +134,9 @@
 <span><span class="co"># The same, with safe categoricals converted to labeled factors</span></span>
 <span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_brfss.html">read_brfss</a></span><span class="op">(</span><span class="fl">2023</span>, vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GENHLTH"</span>, <span class="st">"SEXVAR"</span><span class="op">)</span>, labels <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># Or CDC's codes with the labels attached, for Stata, SPSS, or labelled</span></span>
+<span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_brfss.html">read_brfss</a></span><span class="op">(</span><span class="fl">2023</span>, vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GENHLTH"</span>, <span class="st">"PHYSHLTH"</span><span class="op">)</span>, labels <span class="op">=</span> <span class="st">"haven"</span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># One state's rows only, filtered inside the query</span></span>
 <span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_brfss.html">read_brfss</a></span><span class="op">(</span><span class="fl">2023</span>, vars <span class="op">=</span> <span class="st">"GENHLTH"</span>, states <span class="op">=</span> <span class="st">"TX"</span><span class="op">)</span></span>
 <span></span>
@@ -146,6 +149,10 @@
 <span><span class="co"># CDC renames variables across years; find the whole family</span></span>
 <span><span class="fu"><a href="reference/brfss_crosswalk.html">brfss_crosswalk</a></span><span class="op">(</span><span class="st">"_DRNKWK1"</span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># Pool one measure across a rename; refused if its definition changed</span></span>
+<span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_brfss.html">read_brfss</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2012</span>, <span class="fl">2019</span><span class="op">)</span>, vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ACEHURT"</span>, <span class="st">"ACEHURT1"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/brfss_harmonize.html">brfss_harmonize</a></span><span class="op">(</span><span class="va">dat</span>, <span class="st">"acehurt"</span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># A survey-design object with era-correct weights, ready for srvyr.</span></span>
 <span><span class="co"># Codes CDC uses for "don't know" and "refused" are NA by default here,</span></span>
 <span><span class="co"># so the proportions cover substantive answers; see ?brfss_missing_codes.</span></span>
@@ -155,7 +162,11 @@
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarize</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fu"><a href="http://gdfe.co/srvyr/reference/survey_mean.html" class="external-link">survey_prop</a></span><span class="op">(</span>vartype <span class="op">=</span> <span class="st">"ci"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Where does a variable appear across years?</span></span>
-<span><span class="fu"><a href="reference/brfss_vars.html">brfss_vars</a></span><span class="op">(</span><span class="st">"smok"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/brfss_vars.html">brfss_vars</a></span><span class="op">(</span><span class="st">"smok"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># How CDC stores its calculated variables (a stored 2704 in _BMI5 is</span></span>
+<span><span class="co"># 27.04): the scale table, also shown by brfss_vars() and the cards</span></span>
+<span><span class="va">brfss_scales</span></span></code></pre></div>
 <p>Downloads are verified against published checksums and cached under <code><a href="reference/brfss_cache_dir.html">brfss_cache_dir()</a></code> (per <code><a href="https://rdrr.io/r/tools/userdir.html" class="external-link">tools::R_user_dir()</a></code>). One call to <code>brfss_download(2019:2023)</code> prefetches years plus the variable and label catalogs, after which everything runs offline; <code><a href="reference/brfss_cache_dir.html">brfss_cache_info()</a></code> and <code><a href="reference/brfss_cache_dir.html">brfss_cache_clear()</a></code> manage the cache.</p>
 <p>The files come from GitHub releases (a survey year from 2011 on is 20 to 45 MB; all 41 years about 758 MB), so a network that blocks <code>github.com</code>, a TLS-intercepting proxy, or an air-gapped compute node blocks the download too. In that case prefetch on an unrestricted machine, copy the cache directory across, and point <code>options(brfssdata.cache_dir = ...)</code> at it; one shared directory serves a whole lab or cluster. The “Caching and offline work” section of the <a href="https://muntasirmasum.github.io/brfssdata/articles/brfssdata.html">getting-started vignette</a> walks through it.</p>
 </div>
