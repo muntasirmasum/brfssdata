@@ -52,6 +52,12 @@
 * `brfss_codebook()` cards report the stored scale from `brfss_scales`,
   year by year where a name's scale moved, and gain a `scale`
   list-column.
+* `brfss_vars()` gains a `scale` column that says how each calculated
+  variable is stored, in the words the cards use: `"divide by 100,
+  kg/m^2"` for `_BMI5`, every scale with its years where a name's scale
+  moved, and `NA` for a variable with no entry in `brfss_scales`. With
+  `years`, it describes those years only. Valid ranges are still not
+  recorded; CDC's codebook for the year remains the source for them.
 
 # brfssdata 0.1.1
 

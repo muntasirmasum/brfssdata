@@ -253,9 +253,13 @@ built from, not whether a newer one exists upstream.
 
 Calculated variables keep CDC's stored scaling. `_BMI5` and `_DRNKWK2`
 carry two implied decimal places, so a stored 2704 is a BMI of 27.04,
-and nothing in the files or catalogs records that factor, nor units or
-valid ranges. The per-year CDC codebook, linked from
-`brfss_year_info()$codebook_url`, is the source for all three.
+and nothing in the files says so. The package records the factor and
+the unit for 60 calculated variables, year by year, in `brfss_scales`,
+and reports them on `brfss_codebook()` cards and in the `scale` column
+of `brfss_vars()`. It never rescales the data. A variable the table
+does not list is not thereby unscaled, and valid ranges are recorded
+for none of them; for both, the per-year CDC codebook, linked from
+`brfss_year_info()$codebook_url`, is the source.
 
 Value labels stop at 1998, because CDC distributes no usable format
 libraries for earlier years. `na = TRUE` therefore has no catalog to

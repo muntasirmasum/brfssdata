@@ -323,13 +323,6 @@ print_scale <- function(scale) {
     return(invisible())
   }
   unit <- scale$unit[[1]]
-  how <- function(divisor) {
-    if (divisor == 1) {
-      "stored unscaled"
-    } else {
-      paste("divide by", format(divisor, scientific = FALSE))
-    }
-  }
   if (length(unique(scale$divisor)) == 1L) {
     divisor <- scale$divisor[[1]]
     if (divisor == 1) {
@@ -337,27 +330,13 @@ print_scale <- function(scale) {
     } else {
       decimals <- scale$decimals[[1]]
       cli::cli_text(
-        "Stored with {decimals} implied decimal{?s}: {how(divisor)} for
+        "Stored with {decimals} implied decimal{?s}: {scale_how(divisor)} for
          {unit}."
       )
     }
   } else {
     cli::cli_text("The stored scale changed between years ({unit}):")
-    runs <- vapply(
-      split(scale$year, scale$divisor),
-      summarize_years,
-      character(1)
-    )
-    runs <- runs[order(vapply(
-      split(scale$year, scale$divisor),
-      min,
-      numeric(1)
-    ))]
-    cli::cli_ul(sprintf(
-      "%s: %s",
-      runs,
-      vapply(as.numeric(names(runs)), how, character(1))
-    ))
+    cli::cli_ul(scale_runs(scale))
   }
   differs <- scale$evidence == "data; CDC says otherwise"
   if (any(differs)) {
@@ -368,4 +347,26 @@ print_scale <- function(scale) {
     )
   }
   invisible()
+}
+
+# What to do with a stored value, in the words the card and
+# brfss_vars() share.
+scale_how <- function(divisor) {
+  if (divisor == 1) {
+    "stored unscaled"
+  } else {
+    paste("divide by", format(divisor, scientific = FALSE))
+  }
+}
+
+# One "years: what to do" string per scale a name was stored under,
+# earliest first. `scale` is one variable's rows of brfss_scales.
+scale_runs <- function(scale) {
+  years <- split(scale$year, scale$divisor)
+  years <- years[order(vapply(years, min, numeric(1)))]
+  sprintf(
+    "%s: %s",
+    vapply(years, summarize_years, character(1)),
+    vapply(as.numeric(names(years)), scale_how, character(1))
+  )
 }
