@@ -4,22 +4,31 @@
 
 ## Changes in this version
 
-This is a minor update to 0.1.0 (published 2026-08-21). No function
-code changed. The update refreshes the metadata snapshots bundled in
-inst/extdata so that offline first use matches the currently published
-data releases (which now include the 2025 survey year), documents the
-provenance columns brfss_year_info() returns, and updates the vignette
-and tests accordingly. Dependencies are unchanged.
+This is a feature update to 0.1.1 (published 2026-10-18). All changes
+are additive:
+
+* brfss_harmonize() pools one measure across CDC's variable renames and
+  refuses when the definition changed between the years requested.
+* labels = "haven" in read_brfss() and brfss_design() returns haven's
+  labelled columns, which keep CDC's numeric codes.
+* brfss_scales is a new bundled table of the implied-decimal scale and
+  unit of CDC's calculated variables, reported by brfss_codebook() and
+  in a new column of brfss_vars().
+
+haven is new in Suggests and is used conditionally: its absence is
+reported before anything is downloaded. Imports are unchanged.
 
 ## Test environments
 
-* local macOS (aarch64), R 4.6.1, checked 2026-10-17: 0 errors,
-  0 warnings, 0 notes; test suite 1000 passing, 0 failing, 0 skipped
+* local macOS (aarch64), R 4.6.1, checked 2026-12-05: 0 errors,
+  0 warnings, 0 notes; test suite 1182 passing, 0 failing, 0 skipped
 * GitHub Actions: ubuntu-latest (R 4.2, release, devel, oldrel-1),
-  windows-latest (release), macos-latest (release): all passing
-* win-builder: R-devel (2026-10-16 r90686 ucrt) and R 4.6.1 release:
-  Status OK on both, CRAN incoming feasibility OK
-* R-hub v2 (R-devel): linux, windows, macos: all passing
+  windows-latest (release), macos-latest (release): all passing, with
+  haven 2.6.0 installed
+* win-builder: R-devel (2026-11-17 r90926 ucrt) and R 4.6.2 release
+  (2026-10-29 ucrt): Status OK on both, CRAN incoming feasibility OK
+* R-hub v2 (R-devel): linux (2026-12-04 r91029), windows (2026-11-17
+  r90926 ucrt), macos (2026-12-05 r91033): Status OK on all three
 
 ## Reverse dependencies
 

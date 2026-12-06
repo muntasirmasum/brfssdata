@@ -35,16 +35,25 @@
 #'
 #' @return A tibble with one row per variable: `variable`, `label` (the
 #'   most recent non-missing label, since label text can drift across
-#'   years), and `years` (a compact summary of the years the variable
-#'   appears in, e.g. `"2011-2013, 2020"`). Searches that match nothing
-#'   return a zero-row tibble and say so with a
-#'   `brfssdata_empty_result` message carrying the suggestions
-#'   described above.
+#'   years), `years` (a compact summary of the years the variable
+#'   appears in, e.g. `"2011-2013, 2020"`), and `scale` (how CDC stores
+#'   a calculated variable, from [brfss_scales]: `"divide by 100,
+#'   kg/m^2"` for `_BMI5`, each scale with its years where a name's
+#'   scale moved, restricted to `years` when that is given, and `NA`
+#'   for a variable with no entry, which is not thereby certified
+#'   unscaled). Searches that match nothing return a zero-row tibble and
+#'   say so with a `brfssdata_empty_result` message carrying the
+#'   suggestions described above.
 #'
 #' @examples
 #' # download = FALSE reads the cached catalog, or the snapshot bundled
 #' # with the package, so this runs offline.
 #' brfss_vars("smok", download = FALSE)
+#'
+#' # Calculated variables say how CDC stores them.
+#' brfss_vars("^_BMI", download = FALSE)
+#' @seealso [brfss_codebook()] for everything known about one variable;
+#'   [brfss_scales] for the scale table itself.
 #' @export
 brfss_vars <- function(
   pattern = NULL,
@@ -97,10 +106,40 @@ brfss_vars <- function(
     return(tibble::tibble(
       variable = character(),
       label = character(),
-      years = character()
+      years = character(),
+      scale = character()
     ))
   }
-  summarize_catalog(catalog)
+  out <- summarize_catalog(catalog)
+  out$scale <- summarize_scales(out$variable, years)
+  out
+}
+
+# How each variable is stored, from brfss_scales, as one string:
+# "divide by 100, kg/m^2", "stored unscaled, m", or every scale with
+# its years when the name's scale moved. NA for a variable with no
+# entry in the years asked for. A string and not a divisor, because a
+# single number would have to be NA for a moving scale and would then
+# read as "no entry".
+summarize_scales <- function(variables, years = NULL) {
+  scales <- brfss_scales
+  if (!is.null(years)) {
+    scales <- scales[scales$year %in% years, , drop = FALSE]
+  }
+  described <- vapply(
+    split(seq_len(nrow(scales)), scales$variable),
+    function(i) {
+      scale <- scales[i, , drop = FALSE]
+      how <- if (length(unique(scale$divisor)) == 1L) {
+        scale_how(scale$divisor[[1]])
+      } else {
+        paste(scale_runs(scale), collapse = "; ")
+      }
+      paste0(how, ", ", scale$unit[[1]])
+    },
+    character(1)
+  )
+  unname(described[match(variables, names(described))])
 }
 
 # Case-insensitive pattern match against names and labels. Only called

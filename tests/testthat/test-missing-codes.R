@@ -63,6 +63,19 @@ test_that("substantive labels containing the keywords never match", {
   expect_false(any(is_missing_label(labels)))
 })
 
+test_that("an answer option worded as not knowing stays an answer", {
+  # SOMALE and SOFEMALE read "I don't know the answer" to respondents as
+  # a choice (code 7, 2018 on). It stays a value; Refused does not.
+  # Both spellings are the catalog's own.
+  labels <- c(
+    "I don\u00b4t know the answer",
+    "I don\u00c2\u00b4t know the answer",
+    "I don't know the answer"
+  )
+  expect_false(any(is_missing_label(labels)))
+  expect_true(is_missing_label("Refused"))
+})
+
 test_that("calculated-variable buckets with trailing nouns match", {
   # The real CDC wordings (acute-apostrophe and mojibake variants
   # included) that the whole-token rule alone rejected, leaving 51,087

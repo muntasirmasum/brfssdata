@@ -164,3 +164,64 @@ test_that("a variable with no scale entry gets no scale line", {
   expect_identical(nrow(cb$scale[[1]]), 0L)
   expect_no_match(card_text(cb), "divide by")
 })
+
+# --- brfss_vars() -----------------------------------------------------------
+
+test_that("brfss_vars() reports how a scaled variable is stored", {
+  local_scale_catalog()
+  res <- brfss_vars("_BMI5", download = FALSE)
+  expect_named(res, c("variable", "label", "years", "scale"))
+  expect_identical(res$scale, "divide by 100, kg/m^2")
+})
+
+test_that("a variable with no scale entry has no scale in brfss_vars()", {
+  local_scale_catalog()
+  res <- brfss_vars("GENHLTH", download = FALSE)
+  expect_identical(res$scale, NA_character_)
+})
+
+test_that("brfss_vars() lists every scale a name was stored under", {
+  local_scale_catalog()
+  res <- brfss_vars("_BMI2", download = FALSE)
+  expect_identical(
+    res$scale,
+    "2000: divide by 10; 2001: divide by 10000; 2002: divide by 100, kg/m^2"
+  )
+})
+
+test_that("years narrows the scale brfss_vars() reports", {
+  local_scale_catalog()
+  # HTM is meters in 2001 and hundredths of a meter in 2002.
+  one <- brfss_vars("HTM", years = 2001, download = FALSE)
+  expect_identical(one$scale, "stored unscaled, m")
+  both <- brfss_vars("HTM", download = FALSE)
+  expect_identical(
+    both$scale,
+    "2001: stored unscaled; 2002: divide by 100, m"
+  )
+})
+
+test_that("brfss_vars() lines the scales up with their variables", {
+  local_scale_catalog()
+  res <- brfss_vars(download = FALSE)
+  expect_identical(
+    res$scale[match(c("GENHLTH", "_BMI5", "FRUTDAY_"), res$variable)],
+    c(NA, "divide by 100, kg/m^2", "divide by 10, servings per day")
+  )
+})
+
+test_that("years the table does not cover leave the scale empty", {
+  # brfss_scales starts in 1987.
+  expect_identical(
+    summarize_scales(c("_BMI5", "GENHLTH"), years = 1985L),
+    c(NA_character_, NA_character_)
+  )
+})
+
+test_that("an empty search still returns the scale column", {
+  local_scale_catalog()
+  suppressMessages(res <- brfss_vars("zzzzqq", download = FALSE))
+  expect_identical(nrow(res), 0L)
+  expect_named(res, c("variable", "label", "years", "scale"))
+  expect_type(res$scale, "character")
+})

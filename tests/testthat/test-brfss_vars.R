@@ -32,7 +32,7 @@ test_that("no-match searches return an empty tibble and say so", {
   )
   expect_s3_class(out, "tbl_df")
   expect_identical(nrow(out), 0L)
-  expect_identical(names(out), c("variable", "label", "years"))
+  expect_identical(names(out), c("variable", "label", "years", "scale"))
 
   expect_message(
     out2 <- brfss_vars(years = 1999),

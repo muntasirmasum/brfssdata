@@ -25,11 +25,14 @@ missing catalog raises an error instead of being downloaded.}
 \value{
 A tibble with one row per variable: \code{variable}, \code{label} (the
 most recent non-missing label, since label text can drift across
-years), and \code{years} (a compact summary of the years the variable
-appears in, e.g. \code{"2011-2013, 2020"}). Searches that match nothing
-return a zero-row tibble and say so with a
-\code{brfssdata_empty_result} message carrying the suggestions
-described above.
+years), \code{years} (a compact summary of the years the variable
+appears in, e.g. \code{"2011-2013, 2020"}), and \code{scale} (how CDC stores
+a calculated variable, from \link{brfss_scales}: \code{"divide by 100, kg/m^2"} for \verb{_BMI5}, each scale with its years where a name's
+scale moved, restricted to \code{years} when that is given, and \code{NA}
+for a variable with no entry, which is not thereby certified
+unscaled). Searches that match nothing return a zero-row tibble and
+say so with a \code{brfssdata_empty_result} message carrying the
+suggestions described above.
 }
 \description{
 BRFSS variable names and availability drift across years. This function
@@ -56,4 +59,11 @@ other years.
 # download = FALSE reads the cached catalog, or the snapshot bundled
 # with the package, so this runs offline.
 brfss_vars("smok", download = FALSE)
+
+# Calculated variables say how CDC stores them.
+brfss_vars("^_BMI", download = FALSE)
+}
+\seealso{
+\code{\link[=brfss_codebook]{brfss_codebook()}} for everything known about one variable;
+\link{brfss_scales} for the scale table itself.
 }
