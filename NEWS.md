@@ -58,6 +58,10 @@
   moved, and `NA` for a variable with no entry in `brfss_scales`. With
   `years`, it describes those years only. Valid ranges are still not
   recorded; CDC's codebook for the year remains the source for them.
+* `?brfss_missing_codes` now says what `na = TRUE` does with code 7 on
+  `SOMALE` and `SOFEMALE`, "I don't know the answer". It is an answer
+  option read to respondents, so it stays a value, while code 9,
+  Refused, is cleared. The behavior is unchanged.
 
 # brfssdata 0.1.1
 
