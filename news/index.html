@@ -46,11 +46,11 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/muntasirmasum/brfssdata/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/muntasirmasum/brfssdata/blob/v0.2.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.2.0" id="brfssdata-020">brfssdata 0.2.0<a class="anchor" aria-label="anchor" href="#brfssdata-020"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.2.0" id="brfssdata-020">brfssdata 0.2.0<a class="anchor" aria-label="anchor" href="#brfssdata-020"></a></h2><p class="text-muted">CRAN release: 2026-12-06</p>
 <ul><li>
 <code><a href="../reference/brfss_harmonize.html">brfss_harmonize()</a></code> follows one measure across CDC’s renames. It coalesces the generations of a rename family into one column named for the concept (<code>acehurt</code> from <code>ACEHURT</code> and <code>ACEHURT1</code>) and keeps the originals. Before it does, it reads the crosswalk’s <code>comparable</code> verdicts for the years in the data, link by link, and refuses a span that crosses a changed or unreviewed definition, naming the link and quoting the crosswalk’s note (<code>brfssdata_comparability_error</code>). A family with a break in its history still pools when the years stay on one side of it. <code>force = TRUE</code> pools anyway and warns. It takes a tibble from <code><a href="../reference/read_brfss.html">read_brfss()</a></code> or a design from <code><a href="../reference/brfss_design.html">brfss_design()</a></code> (<a href="https://github.com/muntasirmasum/brfssdata/issues/6" class="external-link">#6</a>).</li>
 <li>

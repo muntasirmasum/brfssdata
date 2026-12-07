@@ -2,6 +2,8 @@
 
 ## brfssdata 0.2.0
 
+CRAN release: 2026-12-06
+
 - [`brfss_harmonize()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_harmonize.md)
   follows one measure across CDC’s renames. It coalesces the generations
   of a rename family into one column named for the concept (`acehurt`
