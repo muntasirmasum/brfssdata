@@ -1,5 +1,7 @@
 # Changelog
 
+## brfssdata (development version)
+
 ## brfssdata 0.2.0
 
 CRAN release: 2026-12-06
