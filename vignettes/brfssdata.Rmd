@@ -309,10 +309,10 @@ means none, 77 means don't know, and 99 means refused. `na = TRUE`
 clears 77 and 99 here too, but 88 is an answer (zero days), not a
 missing code, and averaging `PHYSHLTH` without recoding it to 0 first
 overstates bad-health days for the healthiest respondents.
+`none_as_zero = TRUE` does that recode, here and in `brfss_design()`.
 
 ```{r physhlth-recode, eval = FALSE}
-read_brfss(2023, vars = "PHYSHLTH", na = TRUE) |>
-  mutate(PHYSHLTH = replace(PHYSHLTH, PHYSHLTH == 88, 0))
+read_brfss(2023, vars = "PHYSHLTH", na = TRUE, none_as_zero = TRUE)
 ```
 
 The same caution applies across years: when several years are

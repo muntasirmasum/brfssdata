@@ -11,7 +11,8 @@ read_brfss(
   download = TRUE,
   quiet = FALSE,
   labels = FALSE,
-  na = FALSE
+  na = FALSE,
+  none_as_zero = FALSE
 )
 }
 \arguments{
@@ -90,12 +91,28 @@ value-label catalog; see \code{\link[=brfss_missing_codes]{brfss_missing_codes()
 codes. The default here is \code{FALSE}: \code{read_brfss()} returns the file
 as CDC published it. (\code{\link[=brfss_design]{brfss_design()}} defaults to \code{TRUE}, because
 estimates over raw codes are almost never what an analyst wants.)
-Code 88/888 ("None") means zero, is never touched, and needs
-recoding to 0 by hand before averaging count variables. Labels
-cover 1998 on, so earlier years pass through unchanged and say so
-with a \code{brfssdata_na_coverage_warning} warning; a request touching
-a year the catalog covers only partially (like 1998) raises a
-\code{brfssdata_na_coverage_note} message rather than staying silent.}
+Code 88/888 ("None") is an answer of zero and is not touched; see
+\code{none_as_zero}. Labels cover 1998 on, so earlier years pass
+through unchanged and say so with a \code{brfssdata_na_coverage_warning}
+warning; a request touching a year the catalog covers only
+partially (like 1998) raises a \code{brfssdata_na_coverage_note} message
+rather than staying silent.}
+
+\item{none_as_zero}{If \code{TRUE}, recode 88 and 888 to 0 on the count
+variables where CDC labels that code "None", so that a mean of
+\code{PHYSHLTH} or \code{CHILDREN} counts those respondents as zero. The
+default is \code{FALSE}, which leaves the code in place. The recode is
+independent of \code{na}, and goes by the label for each variable and
+year. Variables that carry the label without being a count are left
+alone: ages such as \code{REGSMK}, categories such as \code{TYPCOVR1}, and
+packed values such as \code{HEIGHT} and \code{ALCDAYS}. So is every other
+special code, including 98 ("Never heard of A1c test") on
+\code{CHKHEMO3}. The number recoded is on the result as a
+\code{brfss_none_recode} attribute, one row per variable and year. Labels
+cover 1998 on, with gaps through 2002; where the code is in the
+data without a label it stays, with a
+\code{brfssdata_none_coverage_warning}. With \code{labels = "haven"} the
+"None" label moves to 0 along with the value.}
 }
 \value{
 A tibble with one row per respondent and a \code{year} column.

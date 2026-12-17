@@ -185,12 +185,19 @@
 #'   [brfss_harmonize()]. The generations the requested years need are
 #'   added to the read without being listed in `vars`, coalesced into
 #'   one column named for the concept, and kept beside it. The coalesce
-#'   runs after missing-type codes are cleared and before `labels` are
-#'   applied, and the harmonized column always keeps its numeric codes.
+#'   runs after missing-type codes are cleared (and `none_as_zero` has
+#'   been applied) and before `labels` are applied, and the harmonized column always keeps its numeric codes.
 #'   A span the rename crosswalk does not mark comparable fails before
 #'   anything is downloaded. There is no override here: to pool across
 #'   such a break, build the design with the generations in `vars` and
 #'   call [brfss_harmonize()] on it with `force = TRUE`.
+#' @param none_as_zero If `TRUE`, recode 88 and 888 to 0 on the count
+#'   variables where CDC labels that code "None", so that a mean of
+#'   `PHYSHLTH` counts those respondents as zero days; see the same
+#'   argument in [read_brfss()] for the variables and years it covers.
+#'   The default is `FALSE`, also under `na = TRUE`: the code then stays
+#'   in the column and `brfssdata_na_note` names the variables holding
+#'   it.
 #'
 #' @return A `tbl_svy` survey-design object. The underlying data carry
 #'   three added syntactic columns the design is built on: `brfss_wt`
@@ -223,7 +230,8 @@ brfss_design <- function(
   quiet = FALSE,
   labels = FALSE,
   na = TRUE,
-  harmonize = NULL
+  harmonize = NULL,
+  none_as_zero = FALSE
 ) {
   # Every TRUE/FALSE formal is checked before anything is downloaded or
   # read. Left to the branches that consume them, allow_break and
@@ -236,6 +244,7 @@ brfss_design <- function(
   check_bool_arg(allow_break, "allow_break")
   check_bool_arg(pool_weights, "pool_weights")
   check_bool_arg(na, "na")
+  check_bool_arg(none_as_zero, "none_as_zero")
   if (!is.null(harmonize)) {
     harmonize <- check_harmonize_arg(harmonize, "harmonize")
   }
@@ -777,7 +786,17 @@ brfss_design <- function(
         NULL
       } else {
         names(dat)[toupper(names(dat)) %in% toupper(vars)]
-      }
+      },
+      none_as_zero = none_as_zero
+    )
+  }
+  if (none_as_zero) {
+    dat <- apply_none_codes(
+      dat,
+      years,
+      quiet = quiet,
+      download = download,
+      exclude = exclude_cols
     )
   }
   # Between the two on purpose. The label catalog knows the generations
@@ -797,7 +816,8 @@ brfss_design <- function(
       download = download,
       exclude = exclude_cols,
       how = labels_mode,
-      na = isTRUE(na)
+      na = isTRUE(na),
+      none_as_zero = none_as_zero
     )
   }
 

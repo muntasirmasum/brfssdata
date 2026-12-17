@@ -84,12 +84,27 @@
 #'   codes. The default here is `FALSE`: `read_brfss()` returns the file
 #'   as CDC published it. ([brfss_design()] defaults to `TRUE`, because
 #'   estimates over raw codes are almost never what an analyst wants.)
-#'   Code 88/888 ("None") means zero, is never touched, and needs
-#'   recoding to 0 by hand before averaging count variables. Labels
-#'   cover 1998 on, so earlier years pass through unchanged and say so
-#'   with a `brfssdata_na_coverage_warning` warning; a request touching
-#'   a year the catalog covers only partially (like 1998) raises a
-#'   `brfssdata_na_coverage_note` message rather than staying silent.
+#'   Code 88/888 ("None") is an answer of zero and is not touched; see
+#'   `none_as_zero`. Labels cover 1998 on, so earlier years pass
+#'   through unchanged and say so with a `brfssdata_na_coverage_warning`
+#'   warning; a request touching a year the catalog covers only
+#'   partially (like 1998) raises a `brfssdata_na_coverage_note` message
+#'   rather than staying silent.
+#' @param none_as_zero If `TRUE`, recode 88 and 888 to 0 on the count
+#'   variables where CDC labels that code "None", so that a mean of
+#'   `PHYSHLTH` or `CHILDREN` counts those respondents as zero. The
+#'   default is `FALSE`, which leaves the code in place. The recode is
+#'   independent of `na`, and goes by the label for each variable and
+#'   year. Variables that carry the label without being a count are left
+#'   alone: ages such as `REGSMK`, categories such as `TYPCOVR1`, and
+#'   packed values such as `HEIGHT` and `ALCDAYS`. So is every other
+#'   special code, including 98 ("Never heard of A1c test") on
+#'   `CHKHEMO3`. The number recoded is on the result as a
+#'   `brfss_none_recode` attribute, one row per variable and year. Labels
+#'   cover 1998 on, with gaps through 2002; where the code is in the
+#'   data without a label it stays, with a
+#'   `brfssdata_none_coverage_warning`. With `labels = "haven"` the
+#'   "None" label moves to 0 along with the value.
 #'
 #' @return A tibble with one row per respondent and a `year` column.
 #'
@@ -107,11 +122,13 @@ read_brfss <- function(
   download = TRUE,
   quiet = FALSE,
   labels = FALSE,
-  na = FALSE
+  na = FALSE,
+  none_as_zero = FALSE
 ) {
   download <- check_bool_arg(download, "download")
   quiet <- check_bool_arg(quiet, "quiet")
   na <- check_bool_arg(na, "na")
+  none_as_zero <- check_bool_arg(none_as_zero, "none_as_zero")
   years <- validate_years(years, download = download, quiet = quiet)
   if (
     !is.null(vars) &&
@@ -164,12 +181,7 @@ read_brfss <- function(
   check_year_contents(dat, years, paths)
   note_case_matches(dat, vars, quiet)
   warn_state_coverage(dat, years, states)
-  # No rename note under a states filter: a module a filtered state
-  # did not field would look identical to a rename (all-NA in a year a
-  # sibling covers), and a confidently wrong note is worse than none.
-  if (is.null(states)) {
-    note_renames(dat, vars, years)
-  }
+  note_renames(dat, vars, years, paths, states)
   if (isTRUE(na)) {
     dat <- apply_missing_codes(
       dat,
@@ -184,7 +196,17 @@ read_brfss <- function(
         NULL
       } else {
         names(dat)[toupper(names(dat)) %in% toupper(vars)]
-      }
+      },
+      none_as_zero = none_as_zero
+    )
+  }
+  if (none_as_zero) {
+    dat <- apply_none_codes(
+      dat,
+      years,
+      quiet = quiet,
+      download = download,
+      exclude = LABEL_EXCLUDE
     )
   }
   if (!is.null(labels_mode)) {
@@ -195,7 +217,8 @@ read_brfss <- function(
       download = download,
       exclude = LABEL_EXCLUDE,
       how = labels_mode,
-      na = isTRUE(na)
+      na = isTRUE(na),
+      none_as_zero = none_as_zero
     )
   }
   dat
@@ -395,7 +418,10 @@ warn_state_coverage <- function(dat, years, states) {
 # bundled crosswalk -- never the network -- because the read path's
 # offline contract must hold. Deliberately not gated on quiet: this is
 # an analytical signal, not progress output; silence it by class.
-note_renames <- function(dat, vars, years) {
+# Under a states filter the rows alone cannot tell a rename from a
+# module those states did not field, and a confidently wrong note is
+# worse than none, so the year's whole file has the last word there.
+note_renames <- function(dat, vars, years, paths = NULL, states = NULL) {
   if (is.null(vars)) {
     return(invisible())
   }
@@ -428,6 +454,9 @@ note_renames <- function(dat, vars, years) {
       ,
       drop = FALSE
     ]
+    if (nrow(sib) > 0 && !is.null(states)) {
+      sib <- sib[renamed_in_file(v, sib, paths, states), , drop = FALSE]
+    }
     if (nrow(sib) == 0) {
       next
     }
@@ -459,6 +488,43 @@ note_renames <- function(dat, vars, years) {
   }
   names(bullets) <- rep("!", length(bullets))
   cli::cli_inform(bullets, class = "brfssdata_rename_note")
+}
+
+# Which rows of `sib` (one sibling generation in one year) explain an
+# empty column in a read filtered to `states`: the variable has no data
+# from any state in that year's file, and the sibling has some from the
+# requested states. The first rules out an optional module the states
+# skipped; the second, a sibling that would be just as empty for them.
+# Two columns and _STATE from files already on disk, and only for a
+# variable that came back empty. An unreadable answer names nothing.
+renamed_in_file <- function(v, sib, paths, states) {
+  siblings <- unique(sib$variable)
+  counts <- try_parquet_aggregate(
+    paths,
+    paste0(
+      "SELECT year, COUNT(",
+      quote_ident(v),
+      ") AS n_own, ",
+      paste0(
+        sprintf(
+          'COUNT(%s) FILTER (WHERE "_STATE" IN (%s)) AS n_sib_%d',
+          quote_ident(siblings),
+          paste(as.integer(states), collapse = ", "),
+          seq_along(siblings)
+        ),
+        collapse = ", "
+      ),
+      " FROM read_parquet(%s, union_by_name = true) GROUP BY year"
+    )
+  )
+  if (is.null(counts)) {
+    return(rep(FALSE, nrow(sib)))
+  }
+  row <- match(sib$year, counts$year)
+  n_sib <- as.matrix(counts[paste0("n_sib_", seq_along(siblings))])
+  out <- counts$n_own[row] == 0 &
+    n_sib[cbind(row, match(sib$variable, siblings))] > 0
+  !is.na(out) & out
 }
 
 # Catch a typo'd vars before any year parquet downloads. Consulted: the

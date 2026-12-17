@@ -194,14 +194,35 @@ CDC's count variables use `88` (or `888`) for "None". That is a real
 answer of zero, so `na = TRUE` correctly leaves it alone, and that
 correctness bites anyone who averages the column as-is: with 77 and 99
 cleared, the healthiest respondents still carry the value 88, and mean
-"days of poor physical health" comes out absurdly high. Recode it
-yourself, on purpose, before any arithmetic:
+"days of poor physical health" comes out absurdly high. Set
+`none_as_zero = TRUE` to recode it before any arithmetic:
 
 ```{r physhlth-recode}
-dat <- read_brfss(2023, vars = "PHYSHLTH", na = TRUE) |>
-  mutate(PHYSHLTH = replace(PHYSHLTH, PHYSHLTH == 88, 0))
+dat <- read_brfss(
+  2023,
+  vars = "PHYSHLTH",
+  na = TRUE,
+  none_as_zero = TRUE
+)
 mean(dat$PHYSHLTH, na.rm = TRUE)
 ```
+
+`brfss_design()` takes the same argument. It is off by default in both,
+so the code stays visible until you decide what it should become.
+
+The recode goes by CDC's label for each variable and year, which leaves
+three things to know:
+
+- A few variables carry the "None" label without being counts, and they
+  are left alone: ages such as `REGSMK`, categories such as `TYPCOVR1`,
+  and packed values such as `ALCDAYS`, where the first digit says per
+  week or per month.
+- Other special codes stay. `CHKHEMO3` uses 98 for "never heard of the
+  A1c test", and that needs a decision of its own before averaging.
+- Labels start in 1998 and have gaps through 2002. `PHYSHLTH` holds 88
+  from 1993 on, but its label first appears in 2000, so the earlier
+  years keep the code and a `brfssdata_none_coverage_warning` names
+  them.
 
 ## NA-cleared data changes how comparisons behave
 
@@ -222,9 +243,10 @@ table(dat$GENHLTH %in% c(4, 5), useNA = "ifany") |> head()
 
 ## Controlling the console
 
-Both switches narrate what they did through classed conditions, so you
+These switches narrate what they did through classed conditions, so you
 can silence or capture exactly the signals you mean to. The recode
-tally is a `brfssdata_na_note`; the pre-1998 coverage signals are
+tally is a `brfssdata_na_note`, and the 88 recode a
+`brfssdata_none_note`; the pre-1998 coverage signals are
 `brfssdata_na_coverage_note` and `brfssdata_na_coverage_warning`; label
 drift is `brfssdata_label_drift_warning`. The full catalog is in
 `?brfssdata-conditions`.

@@ -45,8 +45,8 @@
 #'     its own on one pattern, `brfssdata_bad_<argument>_arg`: `na`
 #'     raises `brfssdata_bad_na_arg`, and likewise for `download`,
 #'     `quiet`, `refresh`, `verify`, `catalogs`, `allow_break`,
-#'     `pool_weights`, `unsafe_weight`, and `force`. One handler on the
-#'     shared class catches them all.}
+#'     `pool_weights`, `unsafe_weight`, `force`, and `none_as_zero`. One
+#'     handler on the shared class catches them all.}
 #'   \item{`brfssdata_bad_labels_arg`}{`labels` is something other than
 #'     `TRUE`, `FALSE`, `"both"`, or `"haven"`.}
 #'   \item{`brfssdata_haven_required`}{`labels = "haven"` was requested
@@ -159,6 +159,10 @@
 #'     exists for it (years before 1998) or because the catalog covers
 #'     none of the loaded variables there: estimates over that year
 #'     still contain CDC's don't-know and refused codes.}
+#'   \item{`brfssdata_none_coverage_warning`}{`none_as_zero = TRUE` left
+#'     a requested year as it was, either because no value-label catalog
+#'     exists for it (years before 1998) or because code 88/888 is in a
+#'     count variable that year with no label saying it means "None".}
 #'   \item{`brfssdata_state_coverage_warning`}{A jurisdiction requested
 #'     via `states` is absent from a requested year's file, so
 #'     estimates for that year cover the remaining states only.}
@@ -186,6 +190,8 @@
 #'     for it).}
 #'   \item{`brfssdata_na_note`}{`na = TRUE` set missing-type codes to
 #'     `NA`; the counts and the [brfss_missing_codes()] audit trail.}
+#'   \item{`brfssdata_none_note`}{`none_as_zero = TRUE` recoded 88/888
+#'     to 0; the counts by variable.}
 #'   \item{`brfssdata_na_coverage_note`}{`na = TRUE` was requested for
 #'     a year the value-label catalog covers only partially (1998
 #'     covers under a quarter of its file's variables), so codes in the
@@ -212,7 +218,11 @@
 #'     `vars` through and inherits it.}
 #'   \item{`brfssdata_rename_note`}{A requested variable is empty in
 #'     years covered by a sibling generation from the rename crosswalk
-#'     that the request left out; see [brfss_crosswalk()].}
+#'     that the request left out; see [brfss_crosswalk()]. Under a
+#'     `states` filter it is raised only when the variable is empty for
+#'     every state in that year's file and the sibling has data for the
+#'     requested states, so an optional module the states skipped is not
+#'     reported as a rename.}
 #'   \item{`brfssdata_harmonize_note`}{What [brfss_harmonize()], or
 #'     `harmonize` in [brfss_design()], coalesced: each generation with
 #'     the years it supplied, and any requested years no generation
