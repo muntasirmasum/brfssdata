@@ -152,7 +152,8 @@ apply_labels <- function(
   exclude = character(0),
   download = TRUE,
   how = "label",
-  na = FALSE
+  na = FALSE,
+  none_as_zero = FALSE
 ) {
   haven <- identical(how, "haven")
   catalog <- labels_catalog(download = download, quiet = quiet)
@@ -167,6 +168,21 @@ apply_labels <- function(
   ]
   if (isTRUE(na)) {
     catalog <- catalog[!is_missing_label(catalog$label), , drop = FALSE]
+  }
+  if (isTRUE(none_as_zero)) {
+    none <- is_none_code(catalog)
+    if (haven) {
+      # The label follows the value from 88/888 to 0, replacing whatever
+      # CDC had on 0 ("UNK/REF" on DOCTDIAB before 2001).
+      key <- paste(catalog$variable, catalog$year)
+      replaced <- catalog$code == 0 & key %in% key[none]
+      catalog$code[none] <- 0L
+      catalog <- catalog[!replaced, , drop = FALSE]
+    } else {
+      # A count the caller asked to read as a number: without the row
+      # the zeros are uncovered values, and the column stays numeric.
+      catalog <- catalog[!none, , drop = FALSE]
+    }
   }
 
   candidates <- setdiff(

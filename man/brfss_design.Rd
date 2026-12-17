@@ -16,7 +16,8 @@ brfss_design(
   quiet = FALSE,
   labels = FALSE,
   na = TRUE,
-  harmonize = NULL
+  harmonize = NULL,
+  none_as_zero = FALSE
 )
 }
 \arguments{
@@ -120,12 +121,20 @@ harmonize, by concept or by any member variable, as in
 \code{\link[=brfss_harmonize]{brfss_harmonize()}}. The generations the requested years need are
 added to the read without being listed in \code{vars}, coalesced into
 one column named for the concept, and kept beside it. The coalesce
-runs after missing-type codes are cleared and before \code{labels} are
-applied, and the harmonized column always keeps its numeric codes.
+runs after missing-type codes are cleared (and \code{none_as_zero} has
+been applied) and before \code{labels} are applied, and the harmonized column always keeps its numeric codes.
 A span the rename crosswalk does not mark comparable fails before
 anything is downloaded. There is no override here: to pool across
 such a break, build the design with the generations in \code{vars} and
 call \code{\link[=brfss_harmonize]{brfss_harmonize()}} on it with \code{force = TRUE}.}
+
+\item{none_as_zero}{If \code{TRUE}, recode 88 and 888 to 0 on the count
+variables where CDC labels that code "None", so that a mean of
+\code{PHYSHLTH} counts those respondents as zero days; see the same
+argument in \code{\link[=read_brfss]{read_brfss()}} for the variables and years it covers.
+The default is \code{FALSE}, also under \code{na = TRUE}: the code then stays
+in the column and \code{brfssdata_na_note} names the variables holding
+it.}
 }
 \value{
 A \code{tbl_svy} survey-design object. The underlying data carry

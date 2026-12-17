@@ -162,3 +162,99 @@ test_that("the documented CDC label corrections are in the snapshot", {
   expect_identical(imp$label[imp$code == 7L], "7")
   expect_false(is_missing_label(imp$label[imp$code == 7L]))
 })
+
+test_that("every catalogued 88/888 None variable has been reviewed", {
+  # The recode trusts CDC's label except for the variables named in
+  # NONE_NOT_ZERO. A new release that puts "None" on 88 or 888 for a
+  # variable outside this list fails here until someone reads its
+  # codebook entry and decides whether the answer is a count.
+  reviewed_counts <- c(
+    "ADDOWN",
+    "ADEAT",
+    "ADEAT1",
+    "ADENERGY",
+    "ADFAIL",
+    "ADMOVE",
+    "ADPLEASR",
+    "ADSLEEP",
+    "ADTHINK",
+    "ASACTLIM",
+    "ASDRVIST",
+    "ASERVIST",
+    "ASKIDHAS",
+    "ASRCHKUP",
+    "ASTHCHLD",
+    "AVEDRNK",
+    "AVEDRNK3",
+    "AVEDRNK4",
+    "CASTHDX",
+    "CASTHNOW",
+    "CHILDREN",
+    "CHKHEMO2",
+    "CHKHEMO3",
+    "COPDMEDS",
+    "CPDEMO4",
+    "DOCTDIAB",
+    "DRINKDRI",
+    "DRINKGE5",
+    "DRNK2GE5",
+    "DRNK3GE5",
+    "DRNKBEER",
+    "DRNKBER1",
+    "DRNKDRI2",
+    "DRNKLIQR",
+    "DRNKPMIX",
+    "DRNKWIN1",
+    "DRNKWINE",
+    "DRVISITS",
+    "FALL12MN",
+    "FALL3MN2",
+    "FALLINJ2",
+    "FALLINJ3",
+    "FALLINJ4",
+    "FALLINJ5",
+    "FEETCHK",
+    "FLSYAQ09",
+    "FLSYAQ10",
+    "H1N1AQ10",
+    "HECHMHOM",
+    "HECHMYRD",
+    "HIVTSTNM",
+    "IAQHTDYS",
+    "MARIJAN1",
+    "MARIJANA",
+    "MENTHLTH",
+    "MISNOWRK",
+    "NALCOCC",
+    "NEWPARTN",
+    "PAINACT2",
+    "PAINACTV",
+    "PHYSHLTH",
+    "POORHLTH",
+    "QLHLTH2",
+    "QLMENTL2",
+    "QLREST2",
+    "QLSTRES2",
+    "SCDSCMED",
+    "SCDSCMTH",
+    "SCGETCAR",
+    "SCQITSMK",
+    "SEXINTMN",
+    "SHSINHOM",
+    "SHSINPUB",
+    "SHSINWRK",
+    "SHSNHOM1",
+    "SHSNWRK1",
+    "SHSRIDEV",
+    "SLEPDAY",
+    "SLEPDAY1",
+    "SMOKNM30"
+  )
+  labels <- bundled_labels()
+  hit <- labels$code %in% c(88L, 888L) & is_none_label(labels$label)
+  expect_setequal(
+    unique(labels$variable[hit]),
+    c(reviewed_counts, NONE_NOT_ZERO)
+  )
+  expect_length(intersect(reviewed_counts, NONE_NOT_ZERO), 0)
+})

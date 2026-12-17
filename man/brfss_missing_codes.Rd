@@ -50,8 +50,9 @@ knowing: code 7 on \code{SOMALE} and \code{SOFEMALE}, "I don't know the
 answer", is read to respondents as one of the choices and stays a
 value, while code 9, Refused, is cleared. Recode it yourself if your
 analysis treats it as missing. Code 88/888 ("None") is an answer of
-zero, not missing, and is never matched; recode it to 0 yourself
-before averaging a count variable such as \code{PHYSHLTH}.
+zero, not missing, and is never matched; \code{none_as_zero = TRUE} in
+\code{\link[=read_brfss]{read_brfss()}} and \code{\link[=brfss_design]{brfss_design()}} recodes it to 0, which a count
+variable such as \code{PHYSHLTH} needs before it is averaged.
 }
 \details{
 This function says what \code{na = TRUE} \emph{would} clear. For what a

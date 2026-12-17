@@ -137,6 +137,59 @@ test_that("the rename note never touches the network", {
   )
 })
 
+# Under a states filter a column can be empty because the states never
+# fielded the question, which looks just like a rename in the filtered
+# rows. The note fires only when the whole year's file has no data for
+# the variable and the sibling does have data for those states.
+test_that("the rename note fires under a states filter", {
+  local_brfss_cache(
+    c(2022, 2023),
+    states = list("2022" = c(1, 2), "2023" = c(1, 2)),
+    add_cols = list(
+      "2022" = list(OLDGEN = c(1, 2)),
+      "2023" = list(NEWGEN = c(1, 2))
+    )
+  )
+  msg <- expect_message(
+    read_brfss(2022:2023, vars = "OLDGEN", states = 1, quiet = TRUE),
+    class = "brfssdata_rename_note"
+  )
+  expect_match(conditionMessage(msg), "NEWGEN (covers 2023)", fixed = TRUE)
+})
+
+test_that("a module the filtered state did not field is not a rename", {
+  # OLDGEN is in the 2023 file, with answers from state 2 only.
+  local_brfss_cache(
+    c(2022, 2023),
+    states = list("2022" = c(1, 2), "2023" = c(1, 2)),
+    add_cols = list(
+      "2022" = list(OLDGEN = c(1, 2)),
+      "2023" = list(OLDGEN = c(NA, 2), NEWGEN = c(1, 2))
+    )
+  )
+  expect_no_message(
+    read_brfss(2022:2023, vars = "OLDGEN", states = 1, quiet = TRUE),
+    class = "brfssdata_rename_note"
+  )
+})
+
+test_that("a sibling with no data for the filtered states is not named", {
+  # The rename is real, but state 1 skipped the question in 2023, so
+  # pointing it at NEWGEN would lead to another empty column.
+  local_brfss_cache(
+    c(2022, 2023),
+    states = list("2022" = c(1, 2), "2023" = c(1, 2)),
+    add_cols = list(
+      "2022" = list(OLDGEN = c(1, 2)),
+      "2023" = list(NEWGEN = c(NA, 2))
+    )
+  )
+  expect_no_message(
+    read_brfss(2022:2023, vars = "OLDGEN", states = 1, quiet = TRUE),
+    class = "brfssdata_rename_note"
+  )
+})
+
 test_that("a partial match returns the family and names the misses", {
   # GENHLTH kept one name throughout, so it legitimately has no entry;
   # without a signal that absence is indistinguishable from a typo.

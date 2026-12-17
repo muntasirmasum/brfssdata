@@ -26,8 +26,9 @@
 #' answer", is read to respondents as one of the choices and stays a
 #' value, while code 9, Refused, is cleared. Recode it yourself if your
 #' analysis treats it as missing. Code 88/888 ("None") is an answer of
-#' zero, not missing, and is never matched; recode it to 0 yourself
-#' before averaging a count variable such as `PHYSHLTH`.
+#' zero, not missing, and is never matched; `none_as_zero = TRUE` in
+#' [read_brfss()] and [brfss_design()] recodes it to 0, which a count
+#' variable such as `PHYSHLTH` needs before it is averaged.
 #'
 #' @details
 #' This function says what `na = TRUE` *would* clear. For what a
@@ -224,6 +225,43 @@ is_none_label <- function(labels) {
   out
 }
 
+# The codes CDC uses for "None" on counts. "None" also sits on small
+# codes of banded answers (RMVTEETH 8, MISNERVS 5), which are categories.
+NONE_CODES <- c(88, 888)
+
+# Variables whose 88/888 is labelled "None" without being a count of
+# zero. All come from CDC's 1998 to 2001 format libraries, which hang
+# one generic format on many variables. Reviewed against every
+# catalogued variable; a test in test-bundled-snapshots.R fails when a
+# new release adds one that nobody has looked at.
+NONE_NOT_ZERO <- c(
+  # Ages: 88 means no such child, or never smoked regularly.
+  "CHLDLT16",
+  "FIRSTSMK",
+  "REGSMK",
+  # Categories and identifiers.
+  "CTYCODE",
+  "TYPCOVR1",
+  "TYPCOVR2",
+  # Packed values: feet and inches, hours and minutes, and a drinking
+  # frequency whose first digit says per week or per month.
+  "ALCDAYS",
+  "EXERHMM1",
+  "EXERHMM2",
+  "HEIGHT",
+  "MODPATIM",
+  "VIGPATIM"
+)
+
+# Which rows of the label catalog say that 88/888 is a count of zero.
+# The one definition behind the recode, the note that recommends it, and
+# the labels that follow it.
+is_none_code <- function(catalog) {
+  catalog$code %in% NONE_CODES &
+    is_none_label(catalog$label) &
+    !catalog$variable %in% NONE_NOT_ZERO
+}
+
 # Set catalog-identified missing-type codes to NA. Applied per year: a
 # code is cleared only in rows of years where its label matched, so a
 # code that means something substantive in one year and "refused" in
@@ -236,6 +274,7 @@ apply_missing_codes <- function(
   download = TRUE,
   exclude = character(0),
   requested = NULL,
+  none_as_zero = FALSE,
   call = rlang::caller_env()
 ) {
   catalog <- labels_catalog(download = download, quiet = quiet, call = call)
@@ -256,7 +295,7 @@ apply_missing_codes <- function(
   # precisely what the filter keeps out: the recode leaves it in place,
   # and a tally that reported only what it cleared would read as
   # "missing codes handled" on a variable that still means zero by 88.
-  none_catalog <- catalog[is_none_label(catalog$label), , drop = FALSE]
+  none_catalog <- catalog[is_none_code(catalog), , drop = FALSE]
   catalog <- catalog[is_missing_label(catalog$label), , drop = FALSE]
 
   vars <- setdiff(intersect(unique(catalog$variable), names(dat)), exclude)
@@ -299,7 +338,13 @@ apply_missing_codes <- function(
   # 88/888 survives the recode by design, so name the variables where it
   # does. Confined to what was actually loaded and actually touched: a
   # catalog row alone would announce a code the extract does not carry.
-  none_vars <- intersect(touched, unique(none_catalog$variable))
+  # Under none_as_zero the recode that follows handles every one of
+  # them, and reports on itself.
+  none_vars <- if (none_as_zero) {
+    character(0)
+  } else {
+    intersect(touched, unique(none_catalog$variable))
+  }
   none_vars <- none_vars[vapply(
     none_vars,
     function(v) {
@@ -320,7 +365,8 @@ apply_missing_codes <- function(
           c(
             "!" = "{.val {none_txt}} still carr{?ies/y} code 88/888
                    ({.val None}), an answer of zero rather than a missing
-                   code: recode {?it/them} to 0 before averaging."
+                   code: recode {?it/them} to 0 before averaging, or set
+                   {.code none_as_zero = TRUE}."
           )
         },
         "i" = "See {.fun brfss_missing_codes} for the affected codes;
@@ -344,6 +390,108 @@ apply_missing_codes <- function(
     requested = requested
   )
   dat
+}
+
+# Recode 88/888 to 0 where the catalog labels it "None" for that
+# variable and year. Runs after apply_missing_codes(): CDC labels code 0
+# "UNK/REF" on DOCTDIAB and FEETCHK before 2001, so the missing codes
+# have to be gone before a zero can mean none.
+apply_none_codes <- function(
+  dat,
+  years,
+  quiet = TRUE,
+  download = TRUE,
+  exclude = character(0),
+  call = rlang::caller_env()
+) {
+  catalog <- labels_catalog(download = download, quiet = quiet, call = call)
+  uncovered <- setdiff(years, catalog$year)
+  none <- catalog[is_none_code(catalog), , drop = FALSE]
+  tally <- list()
+  unlabelled <- character(0)
+  for (v in setdiff(intersect(unique(none$variable), names(dat)), exclude)) {
+    labelled <- catalog[catalog$variable == v, , drop = FALSE]
+    rows <- list()
+    gaps <- integer(0)
+    for (code in unique(none$code[none$variable == v])) {
+      held <- dat[[v]] %in% code
+      none_years <- none$year[none$variable == v & none$code == code]
+      zero <- held & dat$year %in% none_years
+      if (any(zero)) {
+        n_by_year <- table(dat$year[zero])
+        rows[[length(rows) + 1L]] <- tibble::tibble(
+          variable = v,
+          year = as.integer(names(n_by_year)),
+          code = as.numeric(code),
+          n = as.integer(n_by_year)
+        )
+        dat[[v]][zero] <- 0
+      }
+      # The code is there, other years call it "None", and this year's
+      # catalog says nothing about it. A year that gives the code some
+      # other label has answered the question and is not a gap.
+      gaps <- union(
+        gaps,
+        setdiff(dat$year[held], labelled$year[labelled$code == code])
+      )
+    }
+    if (length(rows) > 0) {
+      tally[[v]] <- do.call(rbind, rows)
+    }
+    if (length(gaps) > 0) {
+      unlabelled <- c(
+        unlabelled,
+        sprintf("%s (%s)", v, summarize_years(sort(gaps)))
+      )
+    }
+  }
+  recode_tally <- na_recode_tally(tally)
+  if (nrow(recode_tally) > 0 && !quiet) {
+    by_var <- summarize_recode_tally(recode_tally)
+    cli::cli_inform(
+      c(
+        "i" = "Set {sum(recode_tally$n)} response{?s} across
+               {length(tally)} variable{?s} from code 88/888
+               ({.val None}) to 0.",
+        "i" = "By variable: {by_var}."
+      ),
+      class = "brfssdata_none_note"
+    )
+  }
+  attr(dat, "brfss_none_recode") <- recode_tally
+  # Analytical, like the missing-code coverage signals, so not gated on
+  # quiet: an 88 left in a column the caller believes was recoded is
+  # read as 88 days.
+  has_data_cols <- length(setdiff(names(dat), union(exclude, "year"))) > 0
+  warn_none_coverage(if (has_data_cols) uncovered, unlabelled)
+  dat
+}
+
+warn_none_coverage <- function(uncovered, unlabelled) {
+  if (length(uncovered) == 0 && length(unlabelled) == 0) {
+    return(invisible())
+  }
+  unlabelled <- cli::cli_vec(unlabelled, list("vec-trunc" = 5))
+  cli::cli_warn(
+    c(
+      "{.code none_as_zero = TRUE} could not recode every requested year.",
+      if (length(uncovered) > 0) {
+        c(
+          "x" = "{summarize_years(sort(uncovered))}: no value-label
+                 catalog (labels cover 1998 on), so nothing was recoded."
+        )
+      },
+      if (length(unlabelled) > 0) {
+        c(
+          "x" = "Code 88/888 is in the data but has no label in
+                 {unlabelled}, so it was left as it is."
+        )
+      },
+      "i" = "Check CDC's codebook for those years before recoding the code
+             to 0 yourself."
+    ),
+    class = "brfssdata_none_coverage_warning"
+  )
 }
 
 # The per-variable, per-year, per-code recode tally, in a stable order.

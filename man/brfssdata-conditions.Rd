@@ -48,8 +48,8 @@ something else, \code{NA} included. Each flag also raises a class of
 its own on one pattern, \verb{brfssdata_bad_<argument>_arg}: \code{na}
 raises \code{brfssdata_bad_na_arg}, and likewise for \code{download},
 \code{quiet}, \code{refresh}, \code{verify}, \code{catalogs}, \code{allow_break},
-\code{pool_weights}, \code{unsafe_weight}, and \code{force}. One handler on the
-shared class catches them all.}
+\code{pool_weights}, \code{unsafe_weight}, \code{force}, and \code{none_as_zero}. One
+handler on the shared class catches them all.}
 \item{\code{brfssdata_bad_labels_arg}}{\code{labels} is something other than
 \code{TRUE}, \code{FALSE}, \code{"both"}, or \code{"haven"}.}
 \item{\code{brfssdata_haven_required}}{\code{labels = "haven"} was requested
@@ -164,6 +164,10 @@ in a requested year, either because no value-label catalog
 exists for it (years before 1998) or because the catalog covers
 none of the loaded variables there: estimates over that year
 still contain CDC's don't-know and refused codes.}
+\item{\code{brfssdata_none_coverage_warning}}{\code{none_as_zero = TRUE} left
+a requested year as it was, either because no value-label catalog
+exists for it (years before 1998) or because code 88/888 is in a
+count variable that year with no label saying it means "None".}
 \item{\code{brfssdata_state_coverage_warning}}{A jurisdiction requested
 via \code{states} is absent from a requested year's file, so
 estimates for that year cover the remaining states only.}
@@ -193,6 +197,8 @@ checksum verification (the available manifest carries no hash
 for it).}
 \item{\code{brfssdata_na_note}}{\code{na = TRUE} set missing-type codes to
 \code{NA}; the counts and the \code{\link[=brfss_missing_codes]{brfss_missing_codes()}} audit trail.}
+\item{\code{brfssdata_none_note}}{\code{none_as_zero = TRUE} recoded 88/888
+to 0; the counts by variable.}
 \item{\code{brfssdata_na_coverage_note}}{\code{na = TRUE} was requested for
 a year the value-label catalog covers only partially (1998
 covers under a quarter of its file's variables), so codes in the
@@ -219,7 +225,11 @@ column because \code{vars} was not given; \code{\link[=brfss_design]{brfss_desig
 \code{vars} through and inherits it.}
 \item{\code{brfssdata_rename_note}}{A requested variable is empty in
 years covered by a sibling generation from the rename crosswalk
-that the request left out; see \code{\link[=brfss_crosswalk]{brfss_crosswalk()}}.}
+that the request left out; see \code{\link[=brfss_crosswalk]{brfss_crosswalk()}}. Under a
+\code{states} filter it is raised only when the variable is empty for
+every state in that year's file and the sibling has data for the
+requested states, so an optional module the states skipped is not
+reported as a rename.}
 \item{\code{brfssdata_harmonize_note}}{What \code{\link[=brfss_harmonize]{brfss_harmonize()}}, or
 \code{harmonize} in \code{\link[=brfss_design]{brfss_design()}}, coalesced: each generation with
 the years it supplied, and any requested years no generation
