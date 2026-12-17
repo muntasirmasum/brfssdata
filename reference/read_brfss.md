@@ -24,7 +24,8 @@ read_brfss(
   download = TRUE,
   quiet = FALSE,
   labels = FALSE,
-  na = FALSE
+  na = FALSE,
+  none_as_zero = FALSE
 )
 ```
 
@@ -126,13 +127,29 @@ read_brfss(
   returns the file as CDC published it.
   ([`brfss_design()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_design.md)
   defaults to `TRUE`, because estimates over raw codes are almost never
-  what an analyst wants.) Code 88/888 ("None") means zero, is never
-  touched, and needs recoding to 0 by hand before averaging count
-  variables. Labels cover 1998 on, so earlier years pass through
-  unchanged and say so with a `brfssdata_na_coverage_warning` warning; a
-  request touching a year the catalog covers only partially (like 1998)
-  raises a `brfssdata_na_coverage_note` message rather than staying
-  silent.
+  what an analyst wants.) Code 88/888 ("None") is an answer of zero and
+  is not touched; see `none_as_zero`. Labels cover 1998 on, so earlier
+  years pass through unchanged and say so with a
+  `brfssdata_na_coverage_warning` warning; a request touching a year the
+  catalog covers only partially (like 1998) raises a
+  `brfssdata_na_coverage_note` message rather than staying silent.
+
+- none_as_zero:
+
+  If `TRUE`, recode 88 and 888 to 0 on the count variables where CDC
+  labels that code "None", so that a mean of `PHYSHLTH` or `CHILDREN`
+  counts those respondents as zero. The default is `FALSE`, which leaves
+  the code in place. The recode is independent of `na`, and goes by the
+  label for each variable and year. Variables that carry the label
+  without being a count are left alone: ages such as `REGSMK`,
+  categories such as `TYPCOVR1`, and packed values such as `HEIGHT` and
+  `ALCDAYS`. So is every other special code, including 98 ("Never heard
+  of A1c test") on `CHKHEMO3`. The number recoded is on the result as a
+  `brfss_none_recode` attribute, one row per variable and year. Labels
+  cover 1998 on, with gaps through 2002; where the code is in the data
+  without a label it stays, with a `brfssdata_none_coverage_warning`.
+  With `labels = "haven"` the "None" label moves to 0 along with the
+  value.
 
 ## Value
 

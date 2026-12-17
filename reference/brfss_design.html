@@ -107,7 +107,8 @@ the exact codes and the <code>na</code> entry under Arguments for details.</p>
 <span>  quiet <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  na <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  harmonize <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  harmonize <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  none_as_zero <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -238,12 +239,22 @@ harmonize, by concept or by any member variable, as in
 <code><a href="brfss_harmonize.html">brfss_harmonize()</a></code>. The generations the requested years need are
 added to the read without being listed in <code>vars</code>, coalesced into
 one column named for the concept, and kept beside it. The coalesce
-runs after missing-type codes are cleared and before <code>labels</code> are
-applied, and the harmonized column always keeps its numeric codes.
+runs after missing-type codes are cleared (and <code>none_as_zero</code> has
+been applied) and before <code>labels</code> are applied, and the harmonized column always keeps its numeric codes.
 A span the rename crosswalk does not mark comparable fails before
 anything is downloaded. There is no override here: to pool across
 such a break, build the design with the generations in <code>vars</code> and
 call <code><a href="brfss_harmonize.html">brfss_harmonize()</a></code> on it with <code>force = TRUE</code>.</p></dd>
+
+
+<dt id="arg-none-as-zero">none_as_zero<a class="anchor" aria-label="anchor" href="#arg-none-as-zero"></a></dt>
+<dd><p>If <code>TRUE</code>, recode 88 and 888 to 0 on the count
+variables where CDC labels that code "None", so that a mean of
+<code>PHYSHLTH</code> counts those respondents as zero days; see the same
+argument in <code><a href="read_brfss.html">read_brfss()</a></code> for the variables and years it covers.
+The default is <code>FALSE</code>, also under <code>na = TRUE</code>: the code then stays
+in the column and <code>brfssdata_na_note</code> names the variables holding
+it.</p></dd>
 
 </dl></div>
     <div class="section level2">

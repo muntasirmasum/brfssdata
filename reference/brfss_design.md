@@ -32,7 +32,8 @@ brfss_design(
   quiet = FALSE,
   labels = FALSE,
   na = TRUE,
-  harmonize = NULL
+  harmonize = NULL,
+  none_as_zero = FALSE
 )
 ```
 
@@ -170,13 +171,24 @@ brfss_design(
   The generations the requested years need are added to the read without
   being listed in `vars`, coalesced into one column named for the
   concept, and kept beside it. The coalesce runs after missing-type
-  codes are cleared and before `labels` are applied, and the harmonized
-  column always keeps its numeric codes. A span the rename crosswalk
-  does not mark comparable fails before anything is downloaded. There is
-  no override here: to pool across such a break, build the design with
-  the generations in `vars` and call
+  codes are cleared (and `none_as_zero` has been applied) and before
+  `labels` are applied, and the harmonized column always keeps its
+  numeric codes. A span the rename crosswalk does not mark comparable
+  fails before anything is downloaded. There is no override here: to
+  pool across such a break, build the design with the generations in
+  `vars` and call
   [`brfss_harmonize()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_harmonize.md)
   on it with `force = TRUE`.
+
+- none_as_zero:
+
+  If `TRUE`, recode 88 and 888 to 0 on the count variables where CDC
+  labels that code "None", so that a mean of `PHYSHLTH` counts those
+  respondents as zero days; see the same argument in
+  [`read_brfss()`](https://muntasirmasum.github.io/brfssdata/reference/read_brfss.md)
+  for the variables and years it covers. The default is `FALSE`, also
+  under `na = TRUE`: the code then stays in the column and
+  `brfssdata_na_note` names the variables holding it.
 
 ## Value
 

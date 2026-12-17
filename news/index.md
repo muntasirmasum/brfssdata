@@ -2,6 +2,27 @@
 
 ## brfssdata (development version)
 
+- [`read_brfss()`](https://muntasirmasum.github.io/brfssdata/reference/read_brfss.md)
+  and
+  [`brfss_design()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_design.md)
+  gain `none_as_zero`. CDC codes “None” as 88 or 888 on count variables
+  such as `PHYSHLTH`, `CHILDREN`, and `AVEDRNK4`, and
+  `none_as_zero = TRUE` recodes it to 0, so that a mean counts those
+  respondents as zero. The default is `FALSE`, so existing code returns
+  what it did. The recode goes by CDC’s label for each variable and
+  year, tallies itself in a `brfssdata_none_note` and a
+  `brfss_none_recode` attribute, and raises a
+  `brfssdata_none_coverage_warning` for years where the code is present
+  without a label.
+- The note that `na = TRUE` leaves 88/888 in place no longer recommends
+  a recode to 0 for variables where “None” is not a count of zero: ages
+  (`REGSMK`), categories (`TYPCOVR1`), packed values (`ALCDAYS`), and
+  banded answers that use another code (`RMVTEETH`).
+- The rename note now also appears under a `states` filter. It is raised
+  when the variable is empty for every state in that year’s file and the
+  sibling generation has data for the requested states, so an optional
+  module a state did not field is still not mistaken for a rename.
+
 ## brfssdata 0.2.0
 
 CRAN release: 2026-12-06

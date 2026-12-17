@@ -51,7 +51,11 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="brfssdata-development-version">brfssdata (development version)<a class="anchor" aria-label="anchor" href="#brfssdata-development-version"></a></h2>
-</div>
+<ul><li>
+<code><a href="../reference/read_brfss.html">read_brfss()</a></code> and <code><a href="../reference/brfss_design.html">brfss_design()</a></code> gain <code>none_as_zero</code>. CDC codes “None” as 88 or 888 on count variables such as <code>PHYSHLTH</code>, <code>CHILDREN</code>, and <code>AVEDRNK4</code>, and <code>none_as_zero = TRUE</code> recodes it to 0, so that a mean counts those respondents as zero. The default is <code>FALSE</code>, so existing code returns what it did. The recode goes by CDC’s label for each variable and year, tallies itself in a <code>brfssdata_none_note</code> and a <code>brfss_none_recode</code> attribute, and raises a <code>brfssdata_none_coverage_warning</code> for years where the code is present without a label.</li>
+<li>The note that <code>na = TRUE</code> leaves 88/888 in place no longer recommends a recode to 0 for variables where “None” is not a count of zero: ages (<code>REGSMK</code>), categories (<code>TYPCOVR1</code>), packed values (<code>ALCDAYS</code>), and banded answers that use another code (<code>RMVTEETH</code>).</li>
+<li>The rename note now also appears under a <code>states</code> filter. It is raised when the variable is empty for every state in that year’s file and the sibling generation has data for the requested states, so an optional module a state did not field is still not mistaken for a rename.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="brfssdata-020">brfssdata 0.2.0<a class="anchor" aria-label="anchor" href="#brfssdata-020"></a></h2><p class="text-muted">CRAN release: 2026-12-06</p>
 <ul><li>

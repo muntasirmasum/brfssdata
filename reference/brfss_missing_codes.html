@@ -23,8 +23,9 @@ knowing: code 7 on SOMALE and SOFEMALE, &quot;I don't know the
 answer&quot;, is read to respondents as one of the choices and stays a
 value, while code 9, Refused, is cleared. Recode it yourself if your
 analysis treats it as missing. Code 88/888 (&quot;None&quot;) is an answer of
-zero, not missing, and is never matched; recode it to 0 yourself
-before averaging a count variable such as PHYSHLTH."><meta property="og:description" content="Returns the rows of the value-label catalog whose label marks a
+zero, not missing, and is never matched; none_as_zero = TRUE in
+read_brfss() and brfss_design() recodes it to 0, which a count
+variable such as PHYSHLTH needs before it is averaged."><meta property="og:description" content="Returns the rows of the value-label catalog whose label marks a
 missing-type answer: don't know / not sure, refused, or a
 not-asked/missing placeholder. These are exactly the codes that
 na = TRUE in read_brfss() and brfss_design() sets to NA, so
@@ -48,8 +49,9 @@ knowing: code 7 on SOMALE and SOFEMALE, &quot;I don't know the
 answer&quot;, is read to respondents as one of the choices and stays a
 value, while code 9, Refused, is cleared. Recode it yourself if your
 analysis treats it as missing. Code 88/888 (&quot;None&quot;) is an answer of
-zero, not missing, and is never matched; recode it to 0 yourself
-before averaging a count variable such as PHYSHLTH."><meta property="og:image" content="https://muntasirmasum.github.io/brfssdata/logo.svg"></head><body>
+zero, not missing, and is never matched; none_as_zero = TRUE in
+read_brfss() and brfss_design() recodes it to 0, which a count
+variable such as PHYSHLTH needs before it is averaged."><meta property="og:image" content="https://muntasirmasum.github.io/brfssdata/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -125,8 +127,9 @@ knowing: code 7 on <code>SOMALE</code> and <code>SOFEMALE</code>, "I don't know 
 answer", is read to respondents as one of the choices and stays a
 value, while code 9, Refused, is cleared. Recode it yourself if your
 analysis treats it as missing. Code 88/888 ("None") is an answer of
-zero, not missing, and is never matched; recode it to 0 yourself
-before averaging a count variable such as <code>PHYSHLTH</code>.</p>
+zero, not missing, and is never matched; <code>none_as_zero = TRUE</code> in
+<code><a href="read_brfss.html">read_brfss()</a></code> and <code><a href="brfss_design.html">brfss_design()</a></code> recodes it to 0, which a count
+variable such as <code>PHYSHLTH</code> needs before it is averaged.</p>
     </div>
 
     <div class="section level2">

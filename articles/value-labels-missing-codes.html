@@ -329,13 +329,36 @@ variable are not guaranteed to hold still.</p>
 correctly leaves it alone, and that correctness bites anyone who
 averages the column as-is: with 77 and 99 cleared, the healthiest
 respondents still carry the value 88, and mean “days of poor physical
-health” comes out absurdly high. Recode it yourself, on purpose, before
-any arithmetic:</p>
+health” comes out absurdly high. Set <code>none_as_zero = TRUE</code> to
+recode it before any arithmetic:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_brfss.html">read_brfss</a></span><span class="op">(</span><span class="fl">2023</span>, vars <span class="op">=</span> <span class="st">"PHYSHLTH"</span>, na <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>PHYSHLTH <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/replace.html" class="external-link">replace</a></span><span class="op">(</span><span class="va">PHYSHLTH</span>, <span class="va">PHYSHLTH</span> <span class="op">==</span> <span class="fl">88</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_brfss.html">read_brfss</a></span><span class="op">(</span></span>
+<span>  <span class="fl">2023</span>,</span>
+<span>  vars <span class="op">=</span> <span class="st">"PHYSHLTH"</span>,</span>
+<span>  na <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  none_as_zero <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">PHYSHLTH</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 4.482591</span></span></code></pre></div>
+<p><code><a href="../reference/brfss_design.html">brfss_design()</a></code> takes the same argument. It is off by
+default in both, so the code stays visible until you decide what it
+should become.</p>
+<p>The recode goes by CDC’s label for each variable and year, which
+leaves three things to know:</p>
+<ul>
+<li>A few variables carry the “None” label without being counts, and
+they are left alone: ages such as <code>REGSMK</code>, categories such
+as <code>TYPCOVR1</code>, and packed values such as
+<code>ALCDAYS</code>, where the first digit says per week or per
+month.</li>
+<li>Other special codes stay. <code>CHKHEMO3</code> uses 98 for “never
+heard of the A1c test”, and that needs a decision of its own before
+averaging.</li>
+<li>Labels start in 1998 and have gaps through 2002.
+<code>PHYSHLTH</code> holds 88 from 1993 on, but its label first appears
+in 2000, so the earlier years keep the code and a
+<code>brfssdata_none_coverage_warning</code> names them.</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="na-cleared-data-changes-how-comparisons-behave">NA-cleared data changes how comparisons behave<a class="anchor" aria-label="anchor" href="#na-cleared-data-changes-how-comparisons-behave"></a>
@@ -363,10 +386,11 @@ estimators then handle it explicitly.</p>
 <div class="section level2">
 <h2 id="controlling-the-console">Controlling the console<a class="anchor" aria-label="anchor" href="#controlling-the-console"></a>
 </h2>
-<p>Both switches narrate what they did through classed conditions, so
+<p>These switches narrate what they did through classed conditions, so
 you can silence or capture exactly the signals you mean to. The recode
-tally is a <code>brfssdata_na_note</code>; the pre-1998 coverage signals
-are <code>brfssdata_na_coverage_note</code> and
+tally is a <code>brfssdata_na_note</code>, and the 88 recode a
+<code>brfssdata_none_note</code>; the pre-1998 coverage signals are
+<code>brfssdata_na_coverage_note</code> and
 <code>brfssdata_na_coverage_warning</code>; label drift is
 <code>brfssdata_label_drift_warning</code>. The full catalog is in
 <code>?brfssdata-conditions</code>.</p>

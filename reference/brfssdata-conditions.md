@@ -72,8 +72,8 @@ analytical note, suppress its class, e.g.
   flag also raises a class of its own on one pattern,
   `brfssdata_bad_<argument>_arg`: `na` raises `brfssdata_bad_na_arg`,
   and likewise for `download`, `quiet`, `refresh`, `verify`, `catalogs`,
-  `allow_break`, `pool_weights`, `unsafe_weight`, and `force`. One
-  handler on the shared class catches them all.
+  `allow_break`, `pool_weights`, `unsafe_weight`, `force`, and
+  `none_as_zero`. One handler on the shared class catches them all.
 
 - `brfssdata_bad_labels_arg`:
 
@@ -260,6 +260,13 @@ analytical note, suppress its class, e.g.
   catalog covers none of the loaded variables there: estimates over that
   year still contain CDC's don't-know and refused codes.
 
+- `brfssdata_none_coverage_warning`:
+
+  `none_as_zero = TRUE` left a requested year as it was, either because
+  no value-label catalog exists for it (years before 1998) or because
+  code 88/888 is in a count variable that year with no label saying it
+  means "None".
+
 - `brfssdata_state_coverage_warning`:
 
   A jurisdiction requested via `states` is absent from a requested
@@ -308,6 +315,10 @@ analytical note, suppress its class, e.g.
   `na = TRUE` set missing-type codes to `NA`; the counts and the
   [`brfss_missing_codes()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_missing_codes.md)
   audit trail.
+
+- `brfssdata_none_note`:
+
+  `none_as_zero = TRUE` recoded 88/888 to 0; the counts by variable.
 
 - `brfssdata_na_coverage_note`:
 
@@ -358,6 +369,10 @@ analytical note, suppress its class, e.g.
   A requested variable is empty in years covered by a sibling generation
   from the rename crosswalk that the request left out; see
   [`brfss_crosswalk()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_crosswalk.md).
+  Under a `states` filter it is raised only when the variable is empty
+  for every state in that year's file and the sibling has data for the
+  requested states, so an optional module the states skipped is not
+  reported as a rename.
 
 - `brfssdata_harmonize_note`:
 

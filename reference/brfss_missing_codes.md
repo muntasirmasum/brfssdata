@@ -27,8 +27,13 @@ option that is itself worded as not knowing: code 7 on `SOMALE` and
 `SOFEMALE`, "I don't know the answer", is read to respondents as one of
 the choices and stays a value, while code 9, Refused, is cleared. Recode
 it yourself if your analysis treats it as missing. Code 88/888 ("None")
-is an answer of zero, not missing, and is never matched; recode it to 0
-yourself before averaging a count variable such as `PHYSHLTH`.
+is an answer of zero, not missing, and is never matched;
+`none_as_zero = TRUE` in
+[`read_brfss()`](https://muntasirmasum.github.io/brfssdata/reference/read_brfss.md)
+and
+[`brfss_design()`](https://muntasirmasum.github.io/brfssdata/reference/brfss_design.md)
+recodes it to 0, which a count variable such as `PHYSHLTH` needs before
+it is averaged.
 
 ## Usage
 
